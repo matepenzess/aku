@@ -636,7 +636,7 @@ textarea.vrm{width:100%;margin-top:6px;min-height:44px;font:inherit;font-size:12
 <script src="platform.js"></script>
 <script src="shim.js"></script>
 <script>
-var KULCS = '', BOLT = '', PROBA = false; // a kulcsot az app főfolyamata illeszti a hívásokba, ide nem jut el
+var KULCS = '', BOLT = '', KBOLT = '', BSZ = '', PROBA = false; // a kulcsot az app főfolyamata illeszti a hívásokba, ide nem jut el
 var D = null, SZURO = 'mind', AKT = null, KIJ = {}, LATHATO = [], FUL = 'bent', REND = 'uj';
 try{REND=localStorage.getItem('rend')||'uj'}catch(e){}
 
@@ -654,7 +654,7 @@ function temaAlk(){var m=window.matchMedia('(prefers-color-scheme: dark)'),t=TEM
 temaAlk();(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',temaAlk);else if(mq.addListener)mq.addListener(temaAlk);})();
 function temaSb(){var e=document.getElementById('tema-sb');if(!e||!window.AKU_WEB)return;e.hidden=false;e.innerHTML=[['system','Auto'],['light','Világos'],['dark','Sötét']].map(function(x){return '<button class="'+(TEMA_PREF===x[0]?'on':'')+'" onclick="temaVal(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');}
 function temaVal(m){TEMA_PREF=m;try{localStorage.setItem('tema3',m)}catch(e){}temaAlk();temaSb();if(document.querySelector('.tobb-l'))tobb();}
-var AKU_VERZIO='2026-11-17 · 38';
+var AKU_VERZIO='2026-12-04 · 39';
 function tobb(){
   var th=function(m,n){return '<button class="'+(TEMA_PREF===m?'on':'')+'" onclick="temaVal(\''+m+'\')">'+n+'</button>'};
   var li=function(t,n,c){return '<button class="tobb-i" onclick="zar();ful(\''+t+'\')">'+n+'<em>'+(document.getElementById(c)?document.getElementById(c).textContent:'')+'</em></button>'};
@@ -784,7 +784,11 @@ function rajzMai(){
 
 // ===== BENT LÉVŐ RENDELÉSEK =====
 // Állapot csak a felületen: exportálva (Pannon gombbal letöltve) → Pannonban (Kármen/Patrik tag vagy megjelent a PXP CSV-ben)
+function boltNev(o){return o&&o.kis?KBOLT:BOLT;}
+function kisSzam(no){return /^#?[12]\d{3}$/.test(String(no||''));}
+function boltSzur(b){BSZ=BSZ===b?'':b;rajzBent();}
 function pannonban(o){var L=o.lanc||{};return !!(o.karmen||L.pxp);}
+function nincsPxp(o){var L=o.lanc||{};return !o.teljesitheto&&L.kod!==81&&L.kod!==91&&o.teljStatusz!=='FULFILLED';}
 function exportalt(o){var L=o.lanc||{};return !!(L.export&&L.export!=='tag')&&!pannonban(o);}
 function zold(o){return pannonban(o);}
 var SAJAT_NYIT=false;try{SAJAT_NYIT=localStorage.getItem('sajat')==='1'}catch(e){}
@@ -833,10 +837,12 @@ function rajzBent(){
   document.getElementById('stats-bent').innerHTML=stat(RN.length,'összes','',SZURO==='mind',"szur('mind')")+
     '<span class="st plain"><b>'+panel+'</b>panel'+(kicsi?' + '+kicsi+' kicsi':'')+'</span>'+
     '<button class="st" onclick="szurokKapcs()" title="Szűrők megjelenítése / elrejtése">'+(SZUROK_NYIT?'▾':'▸')+' Szűrők</button>'+
+    (KBOLT?'<button class="st'+(BSZ==='nagy'?' on':'')+'" onclick="boltSzur(\'nagy\')">Nagy shop</button><button class="st'+(BSZ==='kis'?' on':'')+'" onclick="boltSzur(\'kis\')"><b>'+R.filter(function(o){return o.kis}).length+'</b>Kis shop</button>':'')+
     (SZUROK_NYIT?'<span class="st sep"></span>'+SZ_ALL:SZ_AKT);
   var q=qErt('q'),U=[],FZ=[],SJ=[],BS=[];
   // keresésnél minden rendelésben keres (szűrőtől függetlenül); különben az ütemezettek külön részbe kerülnek
   var L=R.filter(function(o){
+    if(BSZ&&(BSZ==='kis')!==!!o.kis)return false;
     if(q)return talal([o.no,o.nev,o.ceg,o.varos,o.irsz,o.cim,o.email,o.megjegyzes].concat(o.attr||[]).concat(o.tetelek.map(function(x){return x.szin})),[o.tel],q);
     if(!SZ_F[SZURO](o))return false;
     if(SZURO!=='fagy'&&o.fagy){FZ.push(o);return false;}
@@ -846,9 +852,9 @@ function rajzBent(){
   qSzam('q',L.length);
   L.sort(function(a,b){return REND==='uj'?b.datum.localeCompare(a.datum):a.datum.localeCompare(b.datum)});
   LATHATO=L;
-  var mehet=L.filter(function(o){return !o.gyanus&&!exportalt(o)&&!pannonban(o)&&!utemKesobb(o)&&!o.fagy&&!o.sajat&&!o.beszall});
+  var mehet=L.filter(function(o){return !o.kis&&!o.gyanus&&!exportalt(o)&&!pannonban(o)&&!utemKesobb(o)&&!o.fagy&&!o.sajat&&!o.beszall});
   window.OK_IDK=mehet.map(function(o){return o.id});
-  var mind=L.length&&L.every(function(o){return KIJ[o.id]});
+  var NL=L.filter(function(o){return !o.kis}),mind=NL.length&&NL.every(function(o){return KIJ[o.id]});
   var h='<div class="lfej"><input type="checkbox" class="cb" title="A lista összes elemének kijelölése" '+(mind?'checked':'')+' onclick="csopJelol(LATHATO.map(function(o){return o.id}),this.checked)">'+
     '<span>'+(q?'Keresés az összes rendelésben':esc(SZ_NEV[SZURO]))+' · '+L.length+'</span><button class="sort" onclick="rendez()">'+(REND==='uj'?'↓ Legújabb elöl':'↑ Legrégebbi elöl')+'</button>'+
     (mehet.length?'<button class="go" onclick="pannonCsoport()"><span class="pl">P</span>Rendben lévők → Pannon ('+mehet.length+')</button>':'')+'</div>';
@@ -873,9 +879,9 @@ function vtCimke(o){var u=o.ujra;if(!u||u.db<2)return '';
   return '<button class="vt'+(u.gyanus?' gy':'')+'" title="Visszatérő vevő – korábbi rendelések" onclick="event.stopPropagation();korabbi(\''+o.id+'\')">↻ '+u.db+'.</button>';}
 function kartya(o){
   var J=foJel(o),f=J[0],ny=AKT===o.no,piros=f&&f.s==='piros',ex=exportalt(o),pa=pannonban(o);
-  return '<div class="c'+(piros?' red':pa?' exp':ex?' expv':'')+(KIJ[o.id]?' kij':'')+(ny?' akt':'')+'" data-no="'+esc(o.no)+'" onclick="nyit(\''+o.no+'\')">'+
-    '<div class="a1"><input type="checkbox" class="cb" '+(KIJ[o.id]?'checked':'')+' onclick="event.stopPropagation();jelol(\''+o.id+'\',this.checked)"></div>'+
-    '<div class="a2"><div class="no">'+esc(o.no)+(((D.specialis&&D.specialis.kezi&&D.specialis.kezi[o.no])||{}).f===1?' <span style="color:var(--a)" title="A Speciális fülön van">★</span>':'')+kezJel(o)+'</div><div class="sub">'+mikor(o.datum)+'</div>'+pxKod((o.lanc||{}).pxp)+'</div>'+
+  return '<div class="c'+(piros?' red':pa&&nincsPxp(o)?' expv':pa?' exp':ex?' expv':'')+(KIJ[o.id]?' kij':'')+(ny?' akt':'')+'" data-no="'+esc(o.no)+'" onclick="nyit(\''+o.no+'\')">'+
+    '<div class="a1"><input type="checkbox" class="cb" '+(o.kis?'disabled title="Kis shop – egyelőre csak megtekinthető" ':'')+(KIJ[o.id]?'checked':'')+' onclick="event.stopPropagation();jelol(\''+o.id+'\',this.checked)"></div>'+
+    '<div class="a2"><div class="no">'+esc(o.no)+(((D.specialis&&D.specialis.kezi&&D.specialis.kezi[o.no])||{}).f===1?' <span style="color:var(--a)" title="A Speciális fülön van">★</span>':'')+(o.kis?' <span class="tg t-lila">KIS</span>':'')+kezJel(o)+'</div><div class="sub">'+mikor(o.datum)+'</div>'+pxKod((o.lanc||{}).pxp)+'</div>'+
     '<div class="a3">'+esc(o.nev)+vtCimke(o)+'<div class="sub">'+esc(o.varos)+'<span class="fizsz"> · '+esc(o.fizetes)+'</span></div>'+
       (o.megjegyzes?'<div class="mj">„'+esc(o.megjegyzes)+'”</div>':'')+((o.attr&&o.attr.length)?'<div class="mj">'+o.attr.map(esc).join(' · ')+'</div>':'')+'</div>'+
     '<div class="a4">'+tetelHtml(o,true)+(o.ragaszto?'<div class="sub rag">+ '+o.ragaszto+' db ragasztó</div>':'')+'</div>'+
@@ -1038,7 +1044,7 @@ function reszlet(o){
       '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="event.stopPropagation();ovSzerk(\''+o.id+'\')">Adatok módosítása</button>'+
       ((o.karmen||exportalt(o)||pannonban(o))?'<button class="btn" onclick="event.stopPropagation();jelLevesz(\''+o.id+'\',\''+o.no+'\')">Jelölések levétele</button>':'')+'</div>'+
       (o.ujCim?'<div class="ujcim"><b class="c-r">Új cím emailben:</b><br>'+esc(o.ujCim.irsz+' '+o.ujCim.varos+', '+o.ujCim.cim)+'<br><span class="sub">Exportkor rákérdez, hogy átírja-e (csak a Pannon-fájlban).</span></div>':'')+
-      '<br><a target="_blank" href="https://admin.shopify.com/store/'+esc(BOLT)+'/orders/'+esc(o.id)+'" onclick="event.stopPropagation()">Megnyitás a Shopify-ban ↗</a>'+korReszlet(o)+
+      '<br><a target="_blank" href="https://admin.shopify.com/store/'+esc(boltNev(o))+'/orders/'+esc(o.id)+'" onclick="event.stopPropagation()">Megnyitás a Shopify-ban ↗</a>'+korReszlet(o)+
       (exportalt(o)?'<div style="margin-top:10px"><button class="btn" onclick="event.stopPropagation();expVissza([\''+o.no+'\'])">Export visszavonása</button> <span class="sub">(a PXP nem fogadta el)</span></div>':'')+'</div>';
 }
 
@@ -1046,7 +1052,7 @@ function reszlet(o){
 function jelol(id,on){if(on)KIJ[id]=1;else delete KIJ[id];rajzBent();}
 function csopJelol(ids,on){ids.forEach(function(id){if(on)KIJ[id]=1;else delete KIJ[id]});rajzBent();}
 function kijeloltek(){if(!D)return [];var ids={};D.rendelesek.forEach(function(o){ids[o.id]=o});Object.keys(KIJ).forEach(function(k){if(!ids[k])delete KIJ[k]});
-  return D.rendelesek.filter(function(o){return KIJ[o.id]});}
+  return D.rendelesek.filter(function(o){return KIJ[o.id]&&!o.kis});}
 function abar(){var n=kijeloltek().length;document.getElementById('abar').hidden=!n||FUL!=='bent';document.getElementById('kij-db').textContent=n+' kijelölve ▾';
   var tc=document.getElementById('tb-csv');if(tc){tc.disabled=!n;tc.textContent=n?'Pannon CSV ('+n+')':'Pannon CSV';}}
 // Kijelöltek listája: egyenként X-elhető
@@ -1063,9 +1069,9 @@ function akcio(t){
   var L=kijeloltek();if(!L.length)return;
   if(t==='fulfill'){
     var ok=L.filter(function(o){return o.teljesitheto}),nincs=L.filter(function(o){return !o.teljesitheto});
-    window.FF={ok:ok.map(function(o){return o.id}),kihagy:nincs.length};
+    window.FF={ok:ok.map(function(o){return o.id}),kihagy:nincs.length,nincs:nincs.map(function(o){return o.id})};
     modal('<h3>Teljesítés: '+ok.length+' rendelés</h3>'+(ok.length?listaSzov(ok):'<div class="sub">Egyik kijelölt rendeléshez sincs PannonXP csomag.</div>')+
-      (nincs.length?'<div class="note" style="margin-top:8px"><b>Kihagyva (nincs PannonXP csomag):</b>'+nincs.map(function(o){return '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span>'+esc(o.no)+' '+esc(o.nev)+' – nincs PannonXP csomag, kihagyva</span>'+
+      (nincs.length?'<div class="note" style="margin-top:8px"><div style="display:flex;gap:8px;align-items:center"><b>Kihagyva (nincs PannonXP csomag):</b>'+(nincs.length>1?'<button class="btn" style="margin-left:auto" onclick="megisMind()">Mind teljesítem ('+nincs.length+')</button>':'')+'</div>'+nincs.map(function(o){return '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span>'+esc(o.no)+' '+esc(o.nev)+' – nincs PannonXP csomag, kihagyva</span>'+
         '<button class="btn" style="margin-left:auto" onclick="megisTelj(\''+o.id+'\',\''+esc(o.no)+'\')">Mégis teljesítem</button></div>'}).join('')+'</div>':'')+
       (ok.length?'<div style="margin-top:8px">Kapjanak a vevők értesítő emailt a Shopify-tól?</div><div class="gombok"><button class="btn" onclick="zar()">Mégse</button><button class="btn" onclick="futtat(\'fulfill\',false,FF.ok)">Értesítés nélkül</button>'+
         '<button class="btn fo" onclick="futtat(\'fulfill\',true,FF.ok)">Értesítéssel</button></div>':'<div class="gombok"><button class="btn" onclick="zar()">Bezár</button></div>'),true);
@@ -1103,6 +1109,13 @@ function expVissza(nok,csendes){
 function megisTelj(id,no){
   modal('<h3>Csomag nélkül teljesíted?</h3><div>Biztosan teljesíted a <b>'+no+'</b>-et csomag nélkül? A számla automatikusan elkészül.</div>'+
     '<div class="gombok"><button class="btn" onclick="akcio(\'fulfill\')">Mégse</button><button class="btn" onclick="FF.kihagy=0;futtat(\'fulfill\',false,[\''+id+'\'])">Igen, értesítés nélkül</button><button class="btn fo" onclick="FF.kihagy=0;futtat(\'fulfill\',true,[\''+id+'\'])">Igen, értesítéssel</button></div>');
+}
+function megisMind(){
+  var L=kijeloltek().filter(function(o){return FF.nincs.indexOf(o.id)>=0});
+  if(!L.length)return;
+  var ids=L.map(function(o){return o.id});
+  modal('<h3>Csomag nélkül teljesíted mind a '+L.length+' rendelést?</h3>'+listaSzov(L)+'<div>Biztosan teljesíted őket? A számla automatikusan elkészül. Csak akkor, ha a csomagjuk biztosan el van készítve.</div>'+
+    '<div class="gombok"><button class="btn" onclick="akcio(\'fulfill\')">Mégse</button><button class="btn" onclick="FF.kihagy=0;futtat(\'fulfill\',false,'+esc(JSON.stringify(ids))+')">Igen, értesítés nélkül</button><button class="btn fo" onclick="FF.kihagy=0;futtat(\'fulfill\',true,'+esc(JSON.stringify(ids))+')">Igen, értesítéssel</button></div>');
 }
 function futtatKesz(t,r){
   var link=r.url?'<div style="margin-top:10px"><a target="_blank" href="'+esc(r.letolt)+'">⬇ Letöltés</a> · <a target="_blank" href="'+esc(r.url)+'">Megnyitás a Drive-ban</a></div>':'';
@@ -1481,7 +1494,7 @@ function csDet(r){
   var x=((D.pxp&&D.pxp.lista)||[]).filter(function(y){return y.sz===r.sz})[0]||{};
   var dz={};try{dz=r.dz?JSON.parse(r.dz):{}}catch(e){}
   var mell=String(r.mell||'').split(' ').filter(String);
-  var shop=r.no&&/^#([2-9]|1\d{4})/.test(r.no)?'<a target="_blank" onclick="event.stopPropagation()" href="https://admin.shopify.com/store/'+esc(BOLT)+'/orders?query='+encodeURIComponent(r.no.slice(1))+'">Megnyitás a Shopify-ban ↗</a>':'<span class="sub">Kis bolt / nincs Shopify-rendelés</span>';
+  var shop=r.no&&(KBOLT&&kisSzam(r.no)||/^#([3-9]|1\d{4})/.test(r.no))?'<a target="_blank" onclick="event.stopPropagation()" href="https://admin.shopify.com/store/'+esc(kisSzam(r.no)?KBOLT:BOLT)+'/orders?query='+encodeURIComponent(r.no.slice(1))+'">Megnyitás a Shopify-ban ↗</a>':'<span class="sub">Kis bolt / nincs Shopify-rendelés</span>';
   return '<div class="k2det" style="border:0;margin:0;padding:6px 0" onclick="event.stopPropagation()">'+
     '<div><h4>Címzett</h4>'+esc(r.nev)+'<br>'+esc((r.irsz||'')+' '+(r.varos||''))+(r.cim?', '+esc(r.cim):'')+'<br>'+(r.tel?esc(r.tel):'–')+(r.email?'<br>'+esc(r.email):'')+'<div style="margin-top:8px">'+shop+'</div></div>'+
     '<div><h4>Csomag</h4>'+pxKod(String(r.sz).slice(5,12))+' <span class="sub">'+esc(r.sz)+'</span><br>'+esc(r.ref||'')+'<br>'+r.doboz+' doboz'+(r.uv?' · utánvét '+ft(r.uv):'')+
@@ -2261,10 +2274,10 @@ function tbSzam(){
 function tbOszlop(o){return TB.kartyak.filter(function(k){return k.oszlop===o}).sort(function(a,b){return (a.sz||0)-(b.sz||0)});}
 function tbRendelesLink(no){
   var o=D&&D.rendelesek&&D.rendelesek.filter(function(x){return x.no===no})[0];
-  return 'https://admin.shopify.com/store/'+encodeURIComponent(BOLT)+(o?'/orders/'+encodeURIComponent(o.id):'/orders?query='+encodeURIComponent(String(no).replace('#','')));
+  return 'https://admin.shopify.com/store/'+encodeURIComponent((o?o.kis:kisSzam(no))&&KBOLT?KBOLT:BOLT)+(o?'/orders/'+encodeURIComponent(o.id):'/orders?query='+encodeURIComponent(String(no).replace('#','')));
 }
 // ----- a kártyához kötött rendelés (pillanatkép a kártyán, hogy hívás közben azonnal látszódjon) -----
-function tbSnap(o){return {id:o.id,no:o.no,nev:o.nev||'',varos:o.varos||'',irsz:o.irsz||'',cim:o.cim||'',tel:o.tel||'',email:o.email||'',datum:o.datum,osszeg:o.osszeg,fizetes:o.fizetes||'',
+function tbSnap(o){return {kis:!!o.kis,id:o.id,no:o.no,nev:o.nev||'',varos:o.varos||'',irsz:o.irsz||'',cim:o.cim||'',tel:o.tel||'',email:o.email||'',datum:o.datum,osszeg:o.osszeg,fizetes:o.fizetes||'',
   telj:o.teljStatusz||o.telj||'',tetelek:(o.tetelek||[]).map(function(t){return {szin:t.szin,db:t.db}}),ragaszto:o.ragaszto||0};}
 function tbRendSzov(r){var t=(r.tetelek||[]).map(function(x){return x.szin+' ×'+x.db}).join(', ');if(r.ragaszto)t+=(t?' + ':'')+r.ragaszto+' ragasztó';return t||'–';}
 function tbTelj(x){return ({FULFILLED:'Teljesítve',UNFULFILLED:'Nincs teljesítve',PARTIALLY_FULFILLED:'Részben teljesítve',IN_PROGRESS:'Folyamatban'})[x]||x||'';}
@@ -2571,7 +2584,7 @@ function tbEmailKartya(i){
     lista:/vissza/.test(low)?TB_FOLY.map(function(t){return {t:t,k:false}}):[],email:{id:m.id,targy:m.targy,felado:m.felado,datum:m.datum,link:'https://mail.google.com/mail/u/0/#all/'+m.id}});
 }
 tbBetolt(function(){tbSzam();tbRajz();});
-google.script.run.withSuccessHandler(function(i){BOLT=i.bolt||'';PROBA=!!i.csakOlvas;if(i.jog==='telefon')document.body.classList.add('csakolv');if(i.jog==='kollega')document.body.classList.add('kollega');var f=document.getElementById('proba');if(f)f.hidden=!PROBA;})
+google.script.run.withSuccessHandler(function(i){BOLT=i.bolt||'';KBOLT=i.kisBolt||'';PROBA=!!i.csakOlvas;if(i.jog==='telefon')document.body.classList.add('csakolv');if(i.jog==='kollega')document.body.classList.add('kollega');var f=document.getElementById('proba');if(f)f.hidden=!PROBA;})
   .withFailureHandler(function(){}).appInfo(KULCS);
 // ===== EMAILEK: a megválaszolatlan bejövő levelek (csak olvas) =====
 var LV=null,LV_HIBA='',LV_L=[];
