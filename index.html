@@ -394,7 +394,7 @@ body.tb-huz{overflow:hidden;-webkit-user-select:none;user-select:none}
 .seg{display:flex;background:var(--field);border-radius:9px;padding:2px}.seg button{flex:1;height:30px;border:0;border-radius:7px;background:none;color:var(--tx);font-size:13px}
 .seg button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.25);font-weight:600}
 .maim.kihagy{display:none!important}
-.csakolv [onclick*="jelLevesz("],.csakolv [onclick*="ovSzerk("],.csakolv [onclick*="cimke("],.csakolv [onclick*="maiCimkek("],.csakolv [onclick*="apiTorol("],.csakolv [onclick*="zarasInd("],.csakolv [onclick*="vrFel"],.csakolv [onclick*="vrMent("],.csakolv [onclick*="vrUj("],.csakolv [onclick*="vrJD("],.csakolv [onclick*="vrFel("],.csakolv [onclick*="vrValaszt("],.csakolv [onclick*="rkKuld("],.csakolv [onclick*="expVissza("],.csakolv [onclick*="fuMent("],.csakolv .vr,
+.csakolv [onclick*="jelLevesz("],.csakolv [onclick*="ovSzerk("],.csakolv [onclick*="cimke("],.csakolv [onclick*="maiCimkek("],.csakolv [onclick*="lapNyomtat("],.csakolv [onclick*="naploNyomtat("],.csakolv [onclick*="apiTorol("],.csakolv [onclick*="zarasInd("],.csakolv [onclick*="vrFel"],.csakolv [onclick*="vrMent("],.csakolv [onclick*="vrUj("],.csakolv [onclick*="vrJD("],.csakolv [onclick*="vrFel("],.csakolv [onclick*="vrValaszt("],.csakolv [onclick*="rkKuld("],.csakolv [onclick*="expVissza("],.csakolv [onclick*="fuMent("],.csakolv .vr,
 .kollega .nav[data-t="mate5"],.kollega #p-mate5,.kollega .tobb-l [onclick*="mate5"]{display:none!important}
 .csakolv .abar,.csakolv #tb-csv,.csakolv .go,.csakolv .c .a1,.csakolv .lfej .cb,.csakolv .fubox,.csakolv #mate-lezar,.csakolv .tbem,.csakolv .hd .ib[onclick^="beallit"]{display:none!important}
 @keyframes feljon{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -654,7 +654,7 @@ function temaAlk(){var m=window.matchMedia('(prefers-color-scheme: dark)'),t=TEM
 temaAlk();(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',temaAlk);else if(mq.addListener)mq.addListener(temaAlk);})();
 function temaSb(){var e=document.getElementById('tema-sb');if(!e||!window.AKU_WEB)return;e.hidden=false;e.innerHTML=[['system','Auto'],['light','Világos'],['dark','Sötét']].map(function(x){return '<button class="'+(TEMA_PREF===x[0]?'on':'')+'" onclick="temaVal(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');}
 function temaVal(m){TEMA_PREF=m;try{localStorage.setItem('tema3',m)}catch(e){}temaAlk();temaSb();if(document.querySelector('.tobb-l'))tobb();}
-var AKU_VERZIO='2026-12-04 · 41';
+var AKU_VERZIO='2026-12-04 · 42';
 function tobb(){
   var th=function(m,n){return '<button class="'+(TEMA_PREF===m?'on':'')+'" onclick="temaVal(\''+m+'\')">'+n+'</button>'};
   var li=function(t,n,c){return '<button class="tobb-i" onclick="zar();ful(\''+t+'\')">'+n+'<em>'+(document.getElementById(c)?document.getElementById(c).textContent:'')+'</em></button>'};
@@ -1468,7 +1468,7 @@ function rajzCsomag(){
   var jelolheto=function(r){return r.kod<90&&r.kod!==81};
   var JL=T.filter(jelolheto).map(function(r){return r.sz}),KJ=Object.keys(CSN),mindJ=JL.length&&JL.every(function(z){return CSN[z]});
   CSJL=JL;
-  var h=(KJ.length?'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><b>'+KJ.length+' csomag kijelölve</b><span class="sub">kezdő etikett:</span>'+[1,2,3,4].map(function(i){return '<button class="btn'+(CKEZD===i?' fo':'')+'" style="padding:3px 10px" onclick="csKezd('+i+')">'+i+'</button>'}).join('')+
+  var h=(CSZ==='nemert'?nemertSav(T):'')+(KJ.length?'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px"><b>'+KJ.length+' csomag kijelölve</b><span class="sub">kezdő etikett:</span>'+[1,2,3,4].map(function(i){return '<button class="btn'+(CKEZD===i?' fo':'')+'" style="padding:3px 10px" onclick="csKezd('+i+')">'+i+'</button>'}).join('')+
       (KJ.length>100?'<span class="c-r">Egyszerre legfeljebb 100 címke nyomtatható.</span>':'<button class="btn fo" id="cu_tobb" onclick="cimke(Object.keys(CSN),\'cu_tobb\')">Címke PDF ('+KJ.length+')</button>')+
       '<button class="btn" onclick="csJelolMind(false)">Kijelölés törlése</button></div>':'')+
     '<div class="cswrap"><table class="cst"><tr><th style="width:26px">'+(JL.length?'<input type="checkbox" class="cb" title="A szűrt lista összes csomagja" '+(mindJ?'checked':'')+' onclick="csJelolMind(this.checked)">':'')+'</th>'+th('fel','Feladva')+th('sz','Csomag')+th('no','Rend.')+th('nev','Címzett')+th('varos','Település')+th('uv','Utánvét',1)+th('all','Állapot')+'</tr>';
@@ -2158,6 +2158,63 @@ function naploTalal(no,nevek){
   var d=String(no||'').replace('#','');
   return d.indexOf(q)>=0||String(nevek[no]||'').toLowerCase().indexOf(q)>=0;
 }
+// egy export adag még nem kézbesített csomagjainak címkéi egy PDF-ben (a rendelések sorrendjében)
+function naploCimkek(n){
+  var byNo={};csSorok().forEach(function(r){if(r.no&&r.sz&&r.sz.charAt(0)!=='_')(byNo[r.no]=byNo[r.no]||[]).push(r)});
+  var ki={sz:[],nincs:[],tobb:[]};
+  (n.r||[]).forEach(function(no){
+    var A=(byNo[no]||[]).filter(function(r){return r.kod<90&&r.kod!==81});
+    if(!A.length)ki.nincs.push(no);else{if(A.length>1)ki.tobb.push(no);A.forEach(function(r){if(ki.sz.indexOf(r.sz)<0)ki.sz.push(r.sz)})}
+  });
+  return ki;
+}
+// a nyomtatott lapok 14 napig (legfeljebb 120 lap) látszanak; ennél régebbi feladásról nem tudjuk, volt-e nyomtatva
+function lapHatar(){
+  var d=dNap(maNap());d.setDate(d.getDate()-13);var h=ymd(d),L=D.lapok||[];
+  if(L.length>=120){var u=ymd(new Date(L[L.length-1].ido));if(u>=h){var x=dNap(u);x.setDate(x.getDate()+1);h=ymd(x);}}
+  return h;
+}
+var NYSZ={};
+function lapNyomtat(kulcs,gomb){cimke(NYSZ[kulcs],gomb);}
+function nyGomb(kulcs,szk,felirat){
+  NYSZ[kulcs]=szk;
+  if(szk.length>100)return '<span class="c-r">'+szk.length+' csomag – egyszerre legfeljebb 100 nyomtatható.</span>';
+  return '<button class="btn" id="cu_'+kulcs+'" onclick="event.stopPropagation();lapNyomtat(\''+kulcs+'\',\'cu_'+kulcs+'\')">'+felirat+'</button>';
+}
+// „Nem ért be” csomagok az ok szerint: nem volt nyomtatva / az egész lap bent maradt / csak egy-egy doboz
+function nemertSav(T){
+  var N=T.filter(function(r){return csAll(r).kat==='nemert'});if(!N.length)return '';
+  var byS={};csSorok().forEach(function(r){byS[r.sz]=r});
+  var utolso={};(D.lapok||[]).forEach(function(l){if(l.tip!=='cimke')return;l.sz.forEach(function(z){if(!utolso[z]||l.ido>utolso[z].ido)utolso[z]=l})});
+  var hatar=lapHatar(),nincs=[],regi=[],egyedi=[],lapok={};
+  N.forEach(function(r){
+    var l=utolso[r.sz];
+    if(!l){(r.fel>=hatar?nincs:regi).push(r);return}
+    var felvett=l.sz.some(function(z){var c=byS[z];return c&&c.kod>=50});
+    if(felvett||l.sz.length<2)egyedi.push(r);else(lapok[l.ido+l.fiok]=lapok[l.ido+l.fiok]||{l:l,r:[]}).r.push(r);
+  });
+  var sz=function(A){return A.map(function(r){return r.sz})};
+  var nevek=function(A){return A.map(function(r){return esc(r.no||String(r.sz).slice(5,12))}).join(', ')};
+  var sor=function(cim,A,gomb){return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><span><b>'+cim+'</b> <span class="sub">'+nevek(A)+'</span></span>'+gomb+'</div>'};
+  var h='';
+  if(nincs.length)h+=sor('Az appból nem volt nyomtatva ('+nincs.length+'):',nincs,nyGomb('nincs',sz(nincs),nincs.length+' címke nyomtatása'));
+  Object.keys(lapok).forEach(function(k,i){var g=lapok[k];h+=sor('Egy lap bent maradt ('+new Date(g.l.ido).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+'):',g.r,nyGomb('bl'+i,sz(g.r),'Lap újranyomtatása ('+g.r.length+')'))});
+  if(egyedi.length)h+=sor('Nyomtatva volt, de ez lemaradt ('+egyedi.length+'):',egyedi,nyGomb('egy',sz(egyedi),egyedi.length+' címke újranyomtatása'));
+  if(regi.length)h+=sor('Régebbi, nem tudni volt-e nyomtatva ('+regi.length+'):',regi,nyGomb('regi',sz(regi),regi.length+' címke nyomtatása'));
+  return '<div class="note" style="margin:0 0 8px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>Nem ért be – '+N.length+' csomag</b><span class="sub">kezdő etikett:</span>'+[1,2,3,4].map(function(i){return '<button class="btn'+(CKEZD===i?' fo':'')+'" style="padding:3px 10px" onclick="csKezd('+i+')">'+i+'</button>'}).join('')+'</div>'+h+'</div>';
+}
+function naploKezd(i){CKEZD=i;try{localStorage.setItem('ckezd',i)}catch(e){}rajzNaplo();}
+function naploNyomtat(i){var K=naploCimkek(D.naplo[i]);cimke(K.sz,'cu_ex'+i);}
+function naploCimkeSav(n,i){
+  var K=naploCimkek(n),db=K.sz.length;
+  if(!db)return '<div class="sub" style="padding:8px 10px">Ebben az adagban nincs újranyomtatható címke (nincs feladva, vagy már kézbesítve).</div>';
+  return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px"><span class="sub">Kezdő etikett:</span>'+[1,2,3,4].map(function(e){return '<button class="btn'+(CKEZD===e?' fo':'')+'" style="padding:3px 10px" onclick="naploKezd('+e+')">'+e+'</button>'}).join('')+
+    (db>100?'<span class="c-r">'+db+' csomag – egyszerre legfeljebb 100 nyomtatható.</span>':'<button class="btn fo" id="cu_ex'+i+'" onclick="naploNyomtat('+i+')">Címkék újranyomtatása ('+db+' csomag)</button>')+
+    (function(){var ny=spNyomt();if(n.ido.slice(0,10)<lapHatar())return '';var H=K.sz.filter(function(z){return !ny[z]});
+      return H.length?'<span class="c-r">'+H.length+' csomag még nem volt nyomtatva az appból</span>'+nyGomb('exh'+i,H,'Csak ezek ('+H.length+')'):'';})()+
+    (K.nincs.length?'<span class="sub">Kimarad '+K.nincs.length+' rendelés (nincs feladva vagy kézbesítve): '+K.nincs.map(esc).join(', ')+'</span>':'')+
+    (K.tobb.length?'<span class="c-r">Több csomagja van, mind benne lesz: '+K.tobb.map(esc).join(', ')+'</span>':'')+'</div>';
+}
 function naploReszlet(n){
   var byNo={};csSorok().forEach(function(r){if(r.no)(byNo[r.no]=byNo[r.no]||[]).push(r)});
   var ord={};((D&&D.rendelesek)||[]).forEach(function(o){ord[o.no]=o});
@@ -2187,7 +2244,8 @@ function rajzLapok(){
     var all=!cs.length?'<span class="tg t-szurke">Nincs adat</span>':
       elo===cs.length?(reg?'<span class="tg t-piros">Mind csak előkészítve – lehet, hogy nem ment a futárnak</span>':'<span class="tg t-szurke">Mind előkészítve (ma nyomtatva)</span>'):
       elo?'<span class="tg t-sarga">'+elo+'/'+cs.length+' még előkészítve</span>':'<span class="tg t-zold">✓ Mind beolvasva</span>';
-    var det=(LAP_NY[i]||qv)?'<div class="nrbox"><div class="nrd">'+l.sz.map(function(z){var c=byS[z],a=c?csAll(c):null;return '<div class="nr"'+(qv&&c&&naploTalal(c.no,nv)?' style="background:var(--ab)"':'')+'><div><b>'+esc(c&&c.no||'?')+'</b> <span>'+esc(c?(c.nev||'')+(c.varos?' · '+c.varos:''):'')+'</span></div><div class="nra">'+(a?'<span class="tg t-'+a.c+'">'+esc(a.t)+'</span>':'')+' <span class="sub">'+esc(String(z).slice(5,12))+'</span></div></div>'}).join('')+'</div></div>':'';
+    var ujra=l.tip==='cimke'?l.sz.filter(function(z){var c=byS[z];return c&&c.kod<90&&c.kod!==81}):[];
+    var det=(LAP_NY[i]||qv)?'<div class="nrbox">'+(ujra.length?'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px"><span class="sub">Kezdő etikett:</span>'+[1,2,3,4].map(function(e){return '<button class="btn'+(CKEZD===e?' fo':'')+'" style="padding:3px 10px" onclick="naploKezd('+e+')">'+e+'</button>'}).join('')+nyGomb('lap'+i,ujra,'Lap újranyomtatása ('+ujra.length+')')+'</div>':'')+'<div class="nrd">'+l.sz.map(function(z){var c=byS[z],a=c?csAll(c):null;return '<div class="nr"'+(qv&&c&&naploTalal(c.no,nv)?' style="background:var(--ab)"':'')+'><div><b>'+esc(c&&c.no||'?')+'</b> <span>'+esc(c?(c.nev||'')+(c.varos?' · '+c.varos:''):'')+'</span></div><div class="nra">'+(a?'<span class="tg t-'+a.c+'">'+esc(a.t)+'</span>':'')+' <span class="sub">'+esc(String(z).slice(5,12))+'</span></div></div>'}).join('')+'</div></div>':'';
     return '<div class="tr3 nrow" role="button" tabindex="0" onclick="lapNyit('+i+')" onkeydown="if(event.key===\'Enter\')lapNyit('+i+')"><div class="no">'+((LAP_NY[i]||qv)?'▾ ':'▸ ')+new Date(l.ido).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</div><div class="sub">'+(l.tip==='zaras'?'Gyűjtőlista':'Címkelap')+' · '+esc(l.fiok)+'</div><div>'+l.sz.length+' db</div><div>'+all+'</div></div>'+det;}).join('')+'</div>';
 }
 function rajzNaplo(){
@@ -2201,7 +2259,7 @@ function rajzNaplo(){
       var all=n.hianyzik.length===0?'<span class="tg t-zold">✓ Mind feladva ('+n.megjelent+'/'+n.db+')</span>':
         !n.csvUtan?'<span class="tg t-szurke">Vár a következő CSV-re ('+n.megjelent+'/'+n.db+')</span>':
         '<span class="tg t-piros">Hiányzik '+n.hianyzik.length+': '+n.hianyzik.map(esc).join(', ')+'</span>';
-      return '<div class="tr3 nrow" role="button" tabindex="0" onclick="naploNyit('+i+')" onkeydown="if(event.key===\'Enter\')naploNyit('+i+')"><div class="no">'+((NAPLO_NY[i]||qv)?'▾ ':'▸ ')+new Date(n.ido).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</div><div class="sub" style="word-break:break-all">'+esc(n.fajl)+'</div><div>'+n.db+' db</div><div>'+all+'</div></div>'+((NAPLO_NY[i]||qv)?'<div class="nrbox">'+naploReszlet(n)+'</div>':'');}).join('')+'</div>')+rajzLapok();
+      return '<div class="tr3 nrow" role="button" tabindex="0" onclick="naploNyit('+i+')" onkeydown="if(event.key===\'Enter\')naploNyit('+i+')"><div class="no">'+((NAPLO_NY[i]||qv)?'▾ ':'▸ ')+new Date(n.ido).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</div><div class="sub" style="word-break:break-all">'+esc(n.fajl)+'</div><div>'+n.db+' db</div><div>'+all+'</div></div>'+((NAPLO_NY[i]||qv)?'<div class="nrbox">'+naploCimkeSav(n,i)+naploReszlet(n)+'</div>':'');}).join('')+'</div>')+rajzLapok();
 }
 
 // ===== MATE KUPON =====
