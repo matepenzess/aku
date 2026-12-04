@@ -654,7 +654,7 @@ function temaAlk(){var m=window.matchMedia('(prefers-color-scheme: dark)'),t=TEM
 temaAlk();(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',temaAlk);else if(mq.addListener)mq.addListener(temaAlk);})();
 function temaSb(){var e=document.getElementById('tema-sb');if(!e||!window.AKU_WEB)return;e.hidden=false;e.innerHTML=[['system','Auto'],['light','Világos'],['dark','Sötét']].map(function(x){return '<button class="'+(TEMA_PREF===x[0]?'on':'')+'" onclick="temaVal(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');}
 function temaVal(m){TEMA_PREF=m;try{localStorage.setItem('tema3',m)}catch(e){}temaAlk();temaSb();if(document.querySelector('.tobb-l'))tobb();}
-var AKU_VERZIO='2026-12-04 · 39';
+var AKU_VERZIO='2026-12-04 · 40';
 function tobb(){
   var th=function(m,n){return '<button class="'+(TEMA_PREF===m?'on':'')+'" onclick="temaVal(\''+m+'\')">'+n+'</button>'};
   var li=function(t,n,c){return '<button class="tobb-i" onclick="zar();ful(\''+t+'\')">'+n+'<em>'+(document.getElementById(c)?document.getElementById(c).textContent:'')+'</em></button>'};
@@ -1355,7 +1355,7 @@ function unnep(){return ((D.pxp&&D.pxp.cs&&D.pxp.cs.unnep)||[]);}
 function mnapE(s){var d=dNap(s),w=d.getDay();return w>0&&w<6&&unnep().indexOf(ymd(d))<0;}
 // hány munkanap telt el tol után ig napjáig (feladás napja = 0)
 function mnapKozott(tol,ig){if(!tol||!ig)return 0;var d=dNap(tol),v=dNap(ig),n=0;while(d<v){d.setDate(d.getDate()+1);if(d<=v&&mnapE(ymd(d)))n++;}return n;}
-function csObj(a){return {sz:a[0],no:a[1],fel:a[2],nev:a[3],varos:a[4],irsz:a[5],uv:a[6],kod:a[7],felv:a[8],kez:a[9],doboz:a[10],forras:a[11],dz:a[12],tel:a[13],cim:a[14],ref:a[15],mell:a[16],email:a[17],zarva:a[18]||'',beerk:a[19]||'',fiok:a[20]||'AKSZ',apiFriss:!!a[21],szoveg:a[22]||''};}
+function csObj(a){return {sz:a[0],no:a[1],fel:a[2],nev:a[3],varos:a[4],irsz:a[5],uv:a[6],kod:a[7],felv:a[8],kez:a[9],doboz:a[10],forras:a[11],dz:a[12],tel:a[13],cim:a[14],ref:a[15],mell:a[16],email:a[17],zarva:a[18]||'',beerk:a[19]||'',fiok:a[20]||'AKSZ',apiFriss:!!a[21],szoveg:a[22]||'',ut:a[23]||null,utKor:a[24]||''};}
 function csSorok(){
   var P=D.pxp||{},L;
   if(P.cs)L=P.cs.sor.map(csObj);
@@ -1502,15 +1502,19 @@ function csDet(r){
     '<div><h4>Útvonal</h4><span class="tg t-'+csAll(r).c+'">'+esc(csAll(r).t)+'</span>'+(r.zarva?'<span class="tg t-szurke">zárva</span>':'')+(r.forras?'<span class="sub"> forrás: '+esc(r.forras)+'</span>':'')+'<span class="sub"> · fiók: '+esc(r.fiok||'AKSZ')+'</span>'+
       '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="event.stopPropagation();tbCsomagbol(\''+r.sz+'\')">Teendőbe</button>'+(r.kod<90?'<button class="btn" id="cu_'+r.sz+'" onclick="event.stopPropagation();cimke([\''+r.sz+'\'],\'cu_'+r.sz+'\')">Címke újranyomtatása</button>':'')+
       (r.forras==='API'&&!r.zarva&&r.kod<50?'<button class="btn" onclick="event.stopPropagation();window.AE=null;apiTorol(\''+r.sz+'\')">Küldemény törlése</button>':'')+'</div>'+
-      '<div id="tort_'+r.sz+'" style="margin-top:8px">'+(TORT[r.sz]||'<button class="btn" onclick="event.stopPropagation();tortenet(\''+r.sz+'\')">Részletes útvonal (PXP)</button>')+'</div></div>'+
+      '<div id="tort_'+r.sz+'" style="margin-top:8px">'+(TORT[r.sz]||(r.ut&&r.ut.length?tortHtml(r.sz,r.ut,r.utKor):'<button class="btn" onclick="event.stopPropagation();tortenet(\''+r.sz+'\')">Részletes útvonal (PXP)</button>'))+'</div></div>'+
     (x.levelek&&x.levelek.length?'<div><h4>Levelek</h4>'+levelDoboz(x)+'</div>':'')+'</div>';
 }
-function tortenet(sz){
+function tortHtml(sz,ev,kor){
+  return (ev.length?'<div style="font-size:12.5px">'+ev.map(function(e){return '<div><span class="sub">'+esc(String(e[0]).slice(5,16).replace('-','.'))+'</span> · '+esc(e[1])+'</div>'}).join('')+'</div>':'<span class="sub">Nincs esemény.</span>')+
+    '<div style="margin-top:6px">'+(/^\d/.test(kor||'')?'<span class="sub">Lekérve: '+esc(kor.slice(5).replace('-','.'))+'</span> ':'')+'<button class="btn" onclick="event.stopPropagation();tortenet(\''+sz+'\',true)">Frissítés most</button></div>';
+}
+function tortenet(sz,most){
   var el=document.getElementById('tort_'+sz);if(el)el.innerHTML='<span class="sub">Lekérdezés…</span>';
   google.script.run.withSuccessHandler(function(r){
-    TORT[sz]=(r.lista||[]).length?'<div style="font-size:12.5px">'+r.lista.map(function(e){return '<div><span class="sub">'+esc(String(e.ido).slice(5,16).replace('-','.'))+'</span> · '+esc(e.mit)+'</div>'}).join('')+'</div>':'<span class="sub">Nincs esemény.</span>';
+    TORT[sz]=tortHtml(sz,(r.lista||[]).map(function(e){return [e.ido,e.mit]}),r.lekerve);
     var e2=document.getElementById('tort_'+sz);if(e2)e2.innerHTML=TORT[sz];
-  }).withFailureHandler(function(e){var e2=document.getElementById('tort_'+sz);if(e2)e2.innerHTML='<span class="c-r">Hiba: '+esc(e.message)+'</span>';}).csomagTortenet(KULCS,sz);
+  }).withFailureHandler(function(e){var e2=document.getElementById('tort_'+sz);if(e2)e2.innerHTML='<span class="c-r">Hiba: '+esc(e.message)+'</span> <button class="btn" onclick="event.stopPropagation();tortenet(\''+sz+'\','+!!most+')">Újra</button>';}).csomagTortenet(KULCS,sz,!!most);
 }
 function levelDoboz(x){
   if(!x.levelek||!x.levelek.length)return '';
