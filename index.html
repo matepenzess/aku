@@ -659,7 +659,7 @@ function temaAlk(){var m=window.matchMedia('(prefers-color-scheme: dark)'),t=TEM
 temaAlk();(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',temaAlk);else if(mq.addListener)mq.addListener(temaAlk);})();
 function temaSb(){var e=document.getElementById('tema-sb');if(!e||!window.AKU_WEB)return;e.hidden=false;e.innerHTML=[['system','Auto'],['light','Világos'],['dark','Sötét']].map(function(x){return '<button class="'+(TEMA_PREF===x[0]?'on':'')+'" onclick="temaVal(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');}
 function temaVal(m){TEMA_PREF=m;try{localStorage.setItem('tema3',m)}catch(e){}temaAlk();temaSb();if(document.querySelector('.tobb-l'))tobb();}
-var AKU_VERZIO='2026-12-09 · 44';
+var AKU_VERZIO='2026-12-09 · 45';
 function tobb(){
   var th=function(m,n){return '<button class="'+(TEMA_PREF===m?'on':'')+'" onclick="temaVal(\''+m+'\')">'+n+'</button>'};
   var li=function(t,n,c){return '<button class="tobb-i" onclick="zar();ful(\''+t+'\')">'+n+'<em>'+(document.getElementById(c)?document.getElementById(c).textContent:'')+'</em></button>'};
@@ -1346,10 +1346,22 @@ function apiTorolMehet(sz){
 function zarasInd(){
   modal('<h3>Napi zárás</h3><div>Zárás után ezek a csomagok már nem módosíthatók. Biztos?</div><div class="gombok"><button class="btn" onclick="zar()">Mégse</button><button class="btn fo" onclick="zarasMehet()">Igen, zárok</button></div>');
 }
+var ZPDF={};
+// A zárás gyűjtőlistájának nyomtatása (a példányszámot a nyomtatási ablakban lehet állítani)
+function zarasNyomtat(fk){
+  var b=ZPDF[fk];if(!b){toast('Nincs nyomtatható lista.','hiba',5);return}
+  if(window.aku&&window.aku.nyomtat){window.aku.nyomtat(b).then(function(r){if(r&&r.ok===false)toast('Nyomtatás: '+esc(r.error||'nem sikerült'),'hiba',0)},function(e){toast('Nyomtatás: '+esc(e&&e.message||e),'hiba',0)});return}
+  var bin=atob(b),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  var u=URL.createObjectURL(new Blob([a],{type:'application/pdf'})),fr=document.createElement('iframe');
+  fr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0';fr.src=u;
+  fr.onload=function(){try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){window.open(u,'_blank')}setTimeout(function(){fr.remove();URL.revokeObjectURL(u)},120000)};
+  document.body.appendChild(fr);
+}
 function zarasMehet(){
   modal('<h3>Napi zárás…</h3>');
   google.script.run.withSuccessHandler(function(r){
-    modal('<h3>'+(r.ok?'Napi zárás kész':'Nem sikerült lezárni')+'</h3>'+(r.reszek||[]).map(function(x){return '<div style="margin:6px 0"><b>'+esc(x.fiok)+'</b>: <span class="'+(x.ok?'c-g':'c-r')+'">'+esc(x.uzenet)+'</span> '+(x.url?'<a class="btn fo" target="_blank" href="'+esc(x.url)+'">Gyűjtőlista ↗</a>':'')+'</div>'}).join('')+(r.reszek?'':'<div>'+esc(r.uzenet)+'</div>')+'<div class="gombok"><button class="btn" onclick="zar();betolt(false)">Bezár</button></div>');
+    ZPDF={};(r.reszek||[]).forEach(function(x){if(x.pdf)ZPDF[x.fiok]=x.pdf});
+    modal('<h3>'+(r.ok?'Napi zárás kész':'Nem sikerült lezárni')+'</h3>'+(r.reszek||[]).map(function(x){return '<div style="margin:6px 0"><b>'+esc(x.fiok)+'</b>: <span class="'+(x.ok?'c-g':'c-r')+'">'+esc(x.uzenet)+'</span> '+(x.pdf?'<button class="btn fo" onclick="zarasNyomtat(\''+esc(x.fiok)+'\')">Nyomtatás</button> ':'')+(x.url?'<a class="btn" target="_blank" href="'+esc(x.url)+'">Gyűjtőlista ↗</a>':'')+'</div>'}).join('')+(r.reszek?'':'<div>'+esc(r.uzenet)+'</div>')+'<div class="gombok"><button class="btn" onclick="zar();betolt(false)">Bezár</button></div>');
   }).withFailureHandler(function(e){modal('<h3>Hiba</h3><div>'+esc(e.message)+'</div><div class="gombok"><button class="btn" onclick="zar()">Bezár</button></div>');}).napiZaras(KULCS);
 }
 

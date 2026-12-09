@@ -1,5 +1,5 @@
 // Hálózat először, hálózat nélkül a legutóbbi mentett példány (az adat mindig a szerverről jön, ez csak az app kerete)
-const V = 'aku-v4';
+const V = 'aku-v5';
 const KERET = ['./', 'index.html', 'shim.js', 'platform.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(KERET)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
