@@ -1,5 +1,5 @@
 // Hálózat először, hálózat nélkül a legutóbbi mentett példány (az adat mindig a szerverről jön, ez csak az app kerete)
-const V = 'aku-v3';
+const V = 'aku-v4';
 const KERET = ['./', 'index.html', 'shim.js', 'platform.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(KERET)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'AKU', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'AKU', { body: d.body || '', tag: d.tag || undefined, data: { tab: d.url || '' }, icon: 'icon-192.png', badge: 'icon-192.png' }));
+  e.waitUntil(self.registration.showNotification(d.title || 'AKU', { body: d.body || '', data: { tab: d.url || '' }, icon: 'icon-192.png', badge: 'icon-192.png' }));
 });
 // Koppintásra az app megnyílik, és a megfelelő fülre ugrik (spec / teendo / level / bent / csomag)
 self.addEventListener('notificationclick', (e) => {

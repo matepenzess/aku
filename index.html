@@ -390,6 +390,10 @@ body.tb-huz{overflow:hidden;-webkit-user-select:none;user-select:none}
 .tobb-l{background:var(--side);border-radius:12px;overflow:hidden}
 .tobb-i{display:flex;width:100%;justify-content:space-between;align-items:center;height:46px;padding:0 14px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font-size:16px}
 .tobb-i:last-child{border-bottom:0}.tobb-i em{font-style:normal;color:var(--mu)}
+.ert-s{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font-size:15px;line-height:1.35}
+.ert-s:last-child{border-bottom:0}.ert-s b{display:block;font-weight:600}.ert-s .t{white-space:pre-line;color:var(--mu);font-size:14px;margin-top:2px}
+.ert-s .m{font-size:12px;color:var(--mu2);margin-top:4px}.ert-s.uj{background:var(--ln2)}.ert-s.uj b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--r);margin-right:7px}
+.ert-l{border:1px solid var(--ln);border-radius:10px;overflow:hidden;max-height:60vh;overflow-y:auto}
 .kl2{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--mu);margin:16px 4px 6px}
 .seg{display:flex;background:var(--field);border-radius:9px;padding:2px}.seg button{flex:1;height:30px;border:0;border-radius:7px;background:none;color:var(--tx);font-size:13px}
 .seg button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.25);font-weight:600}
@@ -408,6 +412,7 @@ body.tb-huz{overflow:hidden;-webkit-user-select:none;user-select:none}
  .nav[data-t="ue"],.nav[data-t="mate5"],.nav[data-t="naplo"],.nav[data-t="vr"]{display:none}
  .nav .ndot:not([hidden]){position:absolute;top:2px;right:calc(50% - 20px);margin:0;border:2px solid var(--side);width:12px;height:12px}.nav{position:relative}
  .nav.tobb{display:flex}
+ .nav.tobb.uj::after{content:'';position:absolute;top:3px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--r);border:2px solid var(--side)}
  body.web .nav[data-t="level"]{display:flex}
  .nav[data-t="bent"]{order:1}.nav[data-t="level"]{order:2}.nav[data-t="teendo"]{order:3}.nav[data-t="spec"]{order:4}.nav[data-t="csomag"]{order:5}.nav.tobb{order:6}
  .lv{padding:12px 16px}
@@ -654,18 +659,20 @@ function temaAlk(){var m=window.matchMedia('(prefers-color-scheme: dark)'),t=TEM
 temaAlk();(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',temaAlk);else if(mq.addListener)mq.addListener(temaAlk);})();
 function temaSb(){var e=document.getElementById('tema-sb');if(!e||!window.AKU_WEB)return;e.hidden=false;e.innerHTML=[['system','Auto'],['light','Világos'],['dark','Sötét']].map(function(x){return '<button class="'+(TEMA_PREF===x[0]?'on':'')+'" onclick="temaVal(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');}
 function temaVal(m){TEMA_PREF=m;try{localStorage.setItem('tema3',m)}catch(e){}temaAlk();temaSb();if(document.querySelector('.tobb-l'))tobb();}
-var AKU_VERZIO='2026-12-04 · 42';
+var AKU_VERZIO='2026-12-09 · 44';
 function tobb(){
   var th=function(m,n){return '<button class="'+(TEMA_PREF===m?'on':'')+'" onclick="temaVal(\''+m+'\')">'+n+'</button>'};
   var li=function(t,n,c){return '<button class="tobb-i" onclick="zar();ful(\''+t+'\')">'+n+'<em>'+(document.getElementById(c)?document.getElementById(c).textContent:'')+'</em></button>'};
   modal('<h3>Több</h3><div class="tobb-l">'+li('vr','Visszáruk','c-vr')+li('ue','Utánvétek','c-ue')+li('mate5','MATE kupon','c-mate5')+li('naplo','Export napló','')+'</div>'+
-    '<div class="kl2">Értesítések</div><div id="push-doboz" class="push-doboz"></div>'+
+    '<div class="tobb-l" style="margin-top:12px"><button class="tobb-i" onclick="ertLista()">Értesítések naplója<em id="ert-db"></em></button></div>'+
+    '<div class="kl2">Értesítések beállítása</div><div id="push-doboz" class="push-doboz"></div>'+
     '<div class="kl2">Hosszú nyomás</div><div class="seg"><button class="'+(haptBe()?'on':'')+'" onclick="haptAllit(true)">Hatás és rezgés</button><button class="'+(haptBe()?'':'on')+'" onclick="haptAllit(false)">Ki</button></div>'+
     '<div style="margin-top:8px"><button class="btn" onclick="hapt(30)">Próba rezgés</button> <span class="sub">iPhone-on nem biztos, hogy megszólal</span></div>'+
     '<div class="kl2">Megjelenés</div><div class="seg">'+th('system','Rendszer')+th('light','Világos')+th('dark','Sötét')+'</div>'+
     (window.AKU_WEB?'<div class="tobb-l" style="margin-top:14px"><button class="tobb-i" onclick="zar();AKU_KAPCSOLAT()">Kapcsolat…</button><button class="tobb-i" style="color:var(--r)" onclick="AKU_KILEP()">Kijelentkezés</button></div>':'')+
     '<div class="sub" style="margin:14px 4px 0">AKU 2.0 · verzió '+AKU_VERZIO+(D&&D.ido?' · betöltés '+(D.ido.ossz/1000).toFixed(1)+' s ('+Object.keys(D.ido.reszek).map(function(k){return k+' '+(D.ido.reszek[k]/1000).toFixed(1)}).join(', ')+')':'')+'</div><div class="gombok"><button class="btn fo" onclick="zar()">Kész</button></div>');
   try{pushRajz()}catch(e){}
+  ertJelzo();
 }
 function ful(n){FUL=n;var tb=document.getElementById('nav-tobb');if(tb)tb.classList.toggle('on',['vr','ue','mate5','naplo'].indexOf(n)>=0);var mm=document.getElementById('maim');if(mm)mm.classList.toggle('kihagy',n!=='bent');document.querySelectorAll('.nav').forEach(function(b){b.classList.toggle('on',b.dataset.t===n)});
   ['bent','csomag','spec','vr','ue','level','mate5','teendo','naplo'].forEach(function(x){document.getElementById('p-'+x).hidden=x!==n});
@@ -852,9 +859,9 @@ function rajzBent(){
   qSzam('q',L.length);
   L.sort(function(a,b){return REND==='uj'?b.datum.localeCompare(a.datum):a.datum.localeCompare(b.datum)});
   LATHATO=L;
-  var mehet=L.filter(function(o){return !o.kis&&!o.gyanus&&!exportalt(o)&&!pannonban(o)&&!utemKesobb(o)&&!o.fagy&&!o.sajat&&!o.beszall});
+  var mehet=L.filter(function(o){return !o.gyanus&&!exportalt(o)&&!pannonban(o)&&!utemKesobb(o)&&!o.fagy&&!o.sajat&&!o.beszall});
   window.OK_IDK=mehet.map(function(o){return o.id});
-  var NL=L.filter(function(o){return !o.kis}),mind=NL.length&&NL.every(function(o){return KIJ[o.id]});
+  var mind=L.length&&L.every(function(o){return KIJ[o.id]});
   var h='<div class="lfej"><input type="checkbox" class="cb" title="A lista összes elemének kijelölése" '+(mind?'checked':'')+' onclick="csopJelol(LATHATO.map(function(o){return o.id}),this.checked)">'+
     '<span>'+(q?'Keresés az összes rendelésben':esc(SZ_NEV[SZURO]))+' · '+L.length+'</span><button class="sort" onclick="rendez()">'+(REND==='uj'?'↓ Legújabb elöl':'↑ Legrégebbi elöl')+'</button>'+
     (mehet.length?'<button class="go" onclick="pannonCsoport()"><span class="pl">P</span>Rendben lévők → Pannon ('+mehet.length+')</button>':'')+'</div>';
@@ -880,7 +887,7 @@ function vtCimke(o){var u=o.ujra;if(!u||u.db<2)return '';
 function kartya(o){
   var J=foJel(o),f=J[0],ny=AKT===o.no,piros=f&&f.s==='piros',ex=exportalt(o),pa=pannonban(o);
   return '<div class="c'+(piros?' red':pa&&nincsPxp(o)?' expv':pa?' exp':ex?' expv':'')+(KIJ[o.id]?' kij':'')+(ny?' akt':'')+'" data-no="'+esc(o.no)+'" onclick="nyit(\''+o.no+'\')">'+
-    '<div class="a1"><input type="checkbox" class="cb" '+(o.kis?'disabled title="Kis shop – egyelőre csak megtekinthető" ':'')+(KIJ[o.id]?'checked':'')+' onclick="event.stopPropagation();jelol(\''+o.id+'\',this.checked)"></div>'+
+    '<div class="a1"><input type="checkbox" class="cb" '+(KIJ[o.id]?'checked':'')+' onclick="event.stopPropagation();jelol(\''+o.id+'\',this.checked)"></div>'+
     '<div class="a2"><div class="no">'+esc(o.no)+(((D.specialis&&D.specialis.kezi&&D.specialis.kezi[o.no])||{}).f===1?' <span style="color:var(--a)" title="A Speciális fülön van">★</span>':'')+(o.kis?' <span class="tg t-lila">KIS</span>':'')+kezJel(o)+'</div><div class="sub">'+mikor(o.datum)+'</div>'+pxKod((o.lanc||{}).pxp)+'</div>'+
     '<div class="a3">'+esc(o.nev)+vtCimke(o)+'<div class="sub">'+esc(o.varos)+'<span class="fizsz"> · '+esc(o.fizetes)+'</span></div>'+
       (o.megjegyzes?'<div class="mj">„'+esc(o.megjegyzes)+'”</div>':'')+((o.attr&&o.attr.length)?'<div class="mj">'+o.attr.map(esc).join(' · ')+'</div>':'')+'</div>'+
@@ -1052,7 +1059,7 @@ function reszlet(o){
 function jelol(id,on){if(on)KIJ[id]=1;else delete KIJ[id];rajzBent();}
 function csopJelol(ids,on){ids.forEach(function(id){if(on)KIJ[id]=1;else delete KIJ[id]});rajzBent();}
 function kijeloltek(){if(!D)return [];var ids={};D.rendelesek.forEach(function(o){ids[o.id]=o});Object.keys(KIJ).forEach(function(k){if(!ids[k])delete KIJ[k]});
-  return D.rendelesek.filter(function(o){return KIJ[o.id]&&!o.kis});}
+  return D.rendelesek.filter(function(o){return KIJ[o.id]});}
 function abar(){var n=kijeloltek().length;document.getElementById('abar').hidden=!n||FUL!=='bent';document.getElementById('kij-db').textContent=n+' kijelölve ▾';
   var tc=document.getElementById('tb-csv');if(tc){tc.disabled=!n;tc.textContent=n?'Pannon CSV ('+n+')':'Pannon CSV';}}
 // Kijelöltek listája: egyenként X-elhető
@@ -1065,6 +1072,7 @@ function kijLista(){
 function zar(){document.getElementById('modal').hidden=true;}
 function modal(html,szeles){var b=document.getElementById('mbox');b.className='mbox'+(szeles?' szeles':'');b.innerHTML=html;document.getElementById('modal').hidden=false;}
 function listaSzov(L){return '<div class="sub" style="max-height:120px;overflow:auto;margin:6px 0">'+L.map(function(o){return esc(o.no)+' · '+esc(o.nev)+' · '+ft(o.osszeg)}).join('<br>')+'</div>';}
+function kisek_ki(){kijeloltek().forEach(function(o){if(o.kis)delete KIJ[o.id]});rajzBent();zar();}
 function akcio(t){
   var L=kijeloltek();if(!L.length)return;
   if(t==='fulfill'){
@@ -1178,7 +1186,7 @@ function pannonFuttat(biztos,idk,jav,api){
       (r.letolt?'<div class="sub" style="margin-top:4px">Nem indult a letöltés? <a target="_blank" href="'+esc(r.letolt)+'">Letöltés a Drive-ból</a></div>':'')+
       '<div style="margin-top:8px">Ha a PannonXP elfogadta: <button class="btn fo" onclick="document.getElementById(\'toast\').hidden=true;akcio(\'karmen\')">'+IMPORT_TAG+' tag rájuk ('+(r.idk||[]).length+')</button></div>','ok',0);
     KIJ={};(r.idk||[]).forEach(function(id){KIJ[id]=1});betolt(false);
-  }).withFailureHandler(function(e){toast((api?'A PannonXP most nem érhető el – használd a Pannon CSV (tartalék) gombot. ':'')+'Hiba: '+esc(e.message),'hiba',0);}).muvelet(KULCS,api?'pannonapi':'pannon',idk,!!biztos,jav||{});
+  }).withFailureHandler(function(e){if(api){toast('<b>Nem jött válasz a szervertől – a feladás lehet, hogy mégis átment!</b><br>Ne használd a CSV-t, és ne add fel újra, amíg meg nem nézted a Kiküldött csomagok fülön. ('+esc(e.message)+')','hiba',0);setTimeout(function(){betolt(true)},3000);return;}toast('Hiba: '+esc(e.message),'hiba',0);}).muvelet(KULCS,api?'pannonapi':'pannon',idk,!!biztos,jav||{});
 }
 // Figyelmeztetéses sorok: szerkeszthetők (csak a PannonXP fájlba kerül a javítás, a Shopify nem változik),
 // és csak a „Rendben, mehet”-tel jóváhagyottak mennek a rendben lévőkkel együtt.
@@ -2404,8 +2412,35 @@ function pushTesztGomb(b){
   google.script.run.withSuccessHandler(function(r){if(b){b.disabled=false;b.textContent='Teszt értesítés';}toast(r.db?'Teszt értesítés elküldve ('+r.db+' eszköz)':'Nem ment ki sehova, nézd meg a beállítást','ok',5);})
     .withFailureHandler(function(e){if(b){b.disabled=false;b.textContent='Teszt értesítés';}toast('Hiba: '+esc(e.message),'hiba',0);}).pushTeszt(KULCS);
 }
+// ===== ÉRTESÍTÉSEK NAPLÓJA (utolsó 50; az olvasottságot eszközönként a localStorage tartja) =====
+var ERT=null,ERT_FUT=false;
+function ertLatott(){try{return Number(localStorage.getItem('ertLatott')||0)}catch(e){return 0}}
+function ertUj(){return ERT?ERT.filter(function(x){return x.id>ertLatott()}).length:0}
+function ertJelzo(){var n=ertUj(),e=document.getElementById('ert-db');if(e){e.textContent=n?n+' új':'';e.style.color=n?'var(--r)':'';}var t=document.getElementById('nav-tobb');if(t)t.classList.toggle('uj',n>0);}
+function ertFrissit(cb){
+  if(ERT_FUT)return;ERT_FUT=true;
+  google.script.run.withSuccessHandler(function(l){ERT_FUT=false;ERT=l||[];ertJelzo();if(cb)cb();})
+    .withFailureHandler(function(){ERT_FUT=false;if(cb)cb();}).ertesitesLista(KULCS);
+}
+var ERT_FUL={level:'Levelek',spec:'Speciális',teendo:'Teendők',bent:'Bent lévő rendelések',csomag:'Csomagnapló',naplo:'Export napló',vr:'Visszáruk'};
+function ertIdo(id){var d=new Date(id),ma=new Date(),h=d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()===ma.toDateString())return 'ma '+h;var tg=new Date(ma.getTime()-864e5);if(d.toDateString()===tg.toDateString())return 'tegnap '+h;
+  return d.toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+' '+h;}
+function ertLista(){
+  var rajz=function(){
+    var lat=ertLatott(),l=ERT||[];
+    var h=l.length?'<div class="ert-l">'+l.map(function(x,i){var c=ERT_FUL[x.ful];
+      return '<button class="ert-s'+(x.id>lat?' uj':'')+'" onclick="ertKatt('+i+')"><b>'+esc(x.cim)+'</b>'+(x.szoveg&&x.szoveg!==x.cim?'<div class="t">'+esc(x.szoveg)+'</div>':'')+'<div class="m">'+ertIdo(x.id)+(c?' · '+esc(c)+' ›':'')+'</div></button>'}).join('')+'</div>'
+      :'<div class="sub">Még nem volt értesítés.</div>';
+    modal('<h3>Értesítések</h3>'+h+'<div class="sub" style="margin:10px 4px 0">Az utolsó 50 értesítés. Koppintásra a hozzá tartozó fülre ugrik.</div><div class="gombok"><button class="btn" onclick="tobb()">‹ Vissza</button><button class="btn fo" onclick="zar()">Kész</button></div>');
+    if(l.length){try{localStorage.setItem('ertLatott',String(l[0].id))}catch(e){}ertJelzo();}   // a megnyitás = láttad; a kiemelés ennél a rajzolásnál még látszik
+  };
+  modal('<h3>Értesítések</h3><div class="sub">Betöltés…</div>');
+  ERT_FUT=false;ertFrissit(rajz);
+}
+function ertKatt(i){var x=ERT&&ERT[i];if(!x)return;zar();if(x.ful==='ertesites'||!x.ful){ertLista();return;}pushFul(x.ful);}
 // értesítésre koppintás: a megfelelő fülre ugrik
-function pushFul(t){if(['bent','csomag','spec','vr','ue','level','mate5','teendo','naplo'].indexOf(t)>=0)try{ful(t)}catch(e){}}
+function pushFul(t){if(t==='ertesites'){try{ertLista()}catch(e){}return;}if(['bent','csomag','spec','vr','ue','level','mate5','teendo','naplo'].indexOf(t)>=0)try{ful(t)}catch(e){}}
 function pushUzenet(e){var d=(e&&e.data)||{};if(d.aku==='ful')pushFul(d.tab);}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',pushUzenet);
 function tbHatHtml(k){
@@ -2700,7 +2735,8 @@ if(location.hash)pushFul(location.hash.slice(1));   // értesítésből induló 
 // Magától frissül: 3 percenként, és amikor visszatérsz az ablakhoz (ha az adat 2 percnél régebbi)
 setInterval(function(){frissitHaRegi(170000);tbSync()},60*1000);
 window.addEventListener('focus',function(){frissitHaRegi(120000);tbSync()});
-document.addEventListener('visibilitychange',function(){if(!document.hidden){frissitHaRegi(120000);tbSync()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){frissitHaRegi(120000);tbSync();ertFrissit()}});
+setTimeout(ertFrissit,2500);
 // Menüsor-parancsok (a gyorsbillentyűk az app menüjében vannak)
 if(window.aku&&window.aku.onMenu)window.aku.onMenu(function(c){
   if(c==='refresh')betolt(true);
