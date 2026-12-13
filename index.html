@@ -659,7 +659,7 @@ function temaAlk(){var m=window.matchMedia('(prefers-color-scheme: dark)'),t=TEM
 temaAlk();(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',temaAlk);else if(mq.addListener)mq.addListener(temaAlk);})();
 function temaSb(){var e=document.getElementById('tema-sb');if(!e||!window.AKU_WEB)return;e.hidden=false;e.innerHTML=[['system','Auto'],['light','Világos'],['dark','Sötét']].map(function(x){return '<button class="'+(TEMA_PREF===x[0]?'on':'')+'" onclick="temaVal(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');}
 function temaVal(m){TEMA_PREF=m;try{localStorage.setItem('tema3',m)}catch(e){}temaAlk();temaSb();if(document.querySelector('.tobb-l'))tobb();}
-var AKU_VERZIO='2026-12-09 · 45';
+var AKU_VERZIO='2026-12-13 · 47';
 function tobb(){
   var th=function(m,n){return '<button class="'+(TEMA_PREF===m?'on':'')+'" onclick="temaVal(\''+m+'\')">'+n+'</button>'};
   var li=function(t,n,c){return '<button class="tobb-i" onclick="zar();ful(\''+t+'\')">'+n+'<em>'+(document.getElementById(c)?document.getElementById(c).textContent:'')+'</em></button>'};
@@ -1937,8 +1937,8 @@ function vrJD(id,elfogad){
     .withFailureHandler(function(e){toast('Hiba: '+esc(e.message),'hiba')}).vrJavDonto(KULCS,id,idx,!!elfogad);
 }
 function vrLevChip(v){
-  if(!v.email)return '<span class="mailchip n">✉ nincs email</span>';
-  var l=v.lev;if(!l)return '<span class="mailchip n" title="'+esc(v.email)+'">✉ nincs levelezés</span>';
+  if(!v.email)return '';
+  var l=v.lev;if(!l)return '';
   return '<a class="mailchip'+(l.valaszra?' v':'')+'" target="_blank" href="https://mail.google.com/mail/u/0/#all/'+esc(l.id)+'" title="'+esc(v.email+' · '+l.targy)+'">✉ '+l.db+' üzenet · utolsó: '+mikor(l.datum)+' ('+(l.irany==='be'?'ő írt':'te írtál')+')'+(l.valaszra?' · VÁLASZRA VÁR':'')+'</a>';
 }
 function vrKovHtml(v){
@@ -1948,15 +1948,35 @@ function vrKovHtml(v){
     '<div class="lep">'+L.map(function(x,i){return '<i class="'+(i<=k.lepes?'k':'')+'"></i>'}).join('')+'</div><div class="lc">'+L.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'+
     '<div class="sub" style="margin-top:4px">Csomagszám: '+pxKod(k.sz)+(v.futarSz?' <a href="#" onclick="vrFutarMod(\''+v.sz+'\');return false" style="color:var(--b)">módosít</a>':'')+'</div></div>';
 }
+// István (raktár) rögzítése: mi jött vissza, sérült / hiányzik-e (a készletkezelős appból érkezik)
+function vrRaktarHtml(v){
+  var r=v.raktar;if(!r)return '';
+  var TIP={nem_atvett:'Nem átvett',csere:'Csere',visszakuldes:'Visszaküldés'},AL={ok:'',serult:' · <b>sérült</b>',hianyzik:' · <b>hiányzik</b>'};
+  var rossz=function(t){return t.allapot!=='ok'||(t.db_vart!=null&&t.db_kapott<t.db_vart)};
+  var minden=!r.elteres&&(r.tetelek||[]).every(function(t){return !rossz(t)});
+  var sorok=(r.tetelek||[]).map(function(t){
+    return '<div'+(rossz(t)?' style="color:#d33;font-weight:600"':'')+'><b>'+t.db_kapott+(t.db_vart!=null&&t.db_vart!==t.db_kapott?'/'+t.db_vart:'')+'×</b> '+esc(t.nev)+(AL[t.allapot]||'')+'</div>';
+  }).join('');
+  var fotok=(r.fotok||[]).map(function(u,i){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">fotó '+(i+1)+'</a>'}).join(' · ');
+  var ido=r.ido?new Date(r.ido).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  var norm=function(x){return String(x||'').toLowerCase().replace(/\s+/g,'')};
+  var refAtirva=r.referencia&&norm(r.referencia)!==norm(v.ref)?'<div class="sub">Referencia átírva: <b>'+esc(r.referencia)+'</b></div>':'';
+  var ok_=(r.tetelek||[]).filter(function(t){return t.allapot==='ok'&&t.db_kapott>0}),sb_=(r.tetelek||[]).filter(function(t){return t.allapot==='serult'&&t.db_kapott>0});
+  // készletdoboz csak cserénél (oda kell a készletet átírni) vagy ha sérült van; egyébként a tételek maguk elég
+  var kesz=(r.tipus==='csere'||sb_.length)&&(ok_.length||sb_.length)?'<div style="margin-top:5px;padding:5px 8px;border-radius:8px;background:'+(r.tipus==='csere'?'rgba(150,100,255,.18)':'rgba(42,157,74,.16)')+'"><b>📦 Készlet'+(r.tipus==='csere'?' (csere)':'')+':</b> '+(ok_.length?'vissza a készletbe '+ok_.map(function(t){return '<b>+'+t.db_kapott+'×</b> '+esc(t.nev)}).join(', '):'nincs sértetlen')+(sb_.length?'<div style="color:#d33">sérült, nem megy vissza: '+sb_.map(function(t){return t.db_kapott+'× '+esc(t.nev)}).join(', ')+'</div>':'')+'</div>':'';
+  return '<div class="box '+(r.elteres?'r':'')+'"><b class="l">'+esc(r.ki||'Raktár')+' rögzítette'+(ido?' · '+esc(ido):'')+' · '+esc(TIP[r.tipus]||'')+(r.elteres?' · ELTÉRÉS':'')+'</b>'+refAtirva+sorok+kesz+
+    (minden?'<div style="color:#2a9d4a;font-weight:700;margin-top:3px">✓ minden megvan, sértetlen</div>':'')+
+    (r.megj?'<div class="sub" style="margin-top:3px">📝 '+esc(r.megj)+'</div>':'')+(fotok?'<div class="sub" style="margin-top:3px">'+fotok+'</div>':'')+'</div>';
+}
 function vrKartya(v){
   var lez=v.lezarva||v.auto;
   var szin=lez?'szurke':v.ok==='ujra'?'lila':v.megerkezett&&!v.ok?'piros':v.megerkezett?'zold':'sarga';
-  var all=v.auto?'<span class="tg t-zold">Újraküldött csomag kézbesítve – nincs teendő</span>':v.lezarva?'<span class="tg t-szurke">Lezárva</span>':
+  var all=v.raktar&&!lez&&v.megerkezett?'':v.auto?'<span class="tg t-zold">Újraküldött csomag kézbesítve – nincs teendő</span>':v.lezarva?'<span class="tg t-szurke">Lezárva</span>':
     !v.megerkezett&&v.csomagKovet?'<span class="tg t-kek">🚚 Futár küldve'+(v.csomagKovet.felvetel?' · felvétel '+esc(v.csomagKovet.felvetel):'')+'</span>':
     v.megerkezett?'<span class="tg t-zold">Megérkezett '+(v.megerkIdo?new Date(v.megerkIdo).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'')+'</span>':'<span class="tg t-sarga">Még nem érkezett meg</span>';
   var kg=vrKertGond(v),nap=kg&&kg.s==='b'?'<span class="tg t-kek">📅 Kért nap: '+vrHn(v.kert)+'</span>':'';
-  var jel=(v.mod==='sajat'?'<span class="tg t-kek">Saját költségen küldi</span>':'')+(v.forras==='email'?'<span class="tg t-lila">emailből felvéve</span>':'')+(!v.csvben&&!v.kezi?'<span class="tg t-szurke">régi, CSV-ben már nincs</span>':'');
-  var ok=v.pxpOk?'<div class="box r"><b class="l">Miért jött vissza</b>'+esc(v.pxpOk)+'</div>':'';
+  var jel=(v.mod==='sajat'?'<span class="tg t-kek">Saját költségen küldi</span>':'')+(v.forras==='email'?'<span class="tg t-lila">emailből felvéve</span>':'')+(v.raktar&&v.raktar.tipus==='csere'?'<span class="tg t-lila">🔁 CSERE</span>':'')+(!v.csvben&&!v.kezi&&!v.raktar?'<span class="tg t-szurke">régi, CSV-ben már nincs</span>':'');
+  var ok=v.pxpOk?'<div class="box r" style="padding-top:6px;padding-bottom:6px"><b class="l" style="display:inline">Miért jött vissza:</b> '+esc(String(v.pxpOk).replace(/ – nem volt kézbesítési kísérlet/i,'').replace(/^SOSEM KERÜLT A VÁSÁRLÓHOZ/,'Sosem került a vásárlóhoz'))+'</div>':'';
   var fut='';
   if(v.futar||(kg&&kg.s!=='b')){
     var c=kg?({r:'r',a:'a',g:''})[kg.s]||'':'';
@@ -1964,9 +1984,9 @@ function vrKartya(v){
   }
   var tl=v.tl&&v.tl.length?'<div style="margin-top:6px"><div class="sub">Csomag útvonala</div><div class="tl">'+v.tl.map(function(e){return '<div class="'+(/sikertelen|nem volt|megtagad|ismeretlen/i.test(e[1])?'bad':'')+'">'+esc(datum(e[0]))+' – '+esc(e[1])+'</div>'}).join('')+'</div></div>':'';
   var sel='<select onchange="vrMent(\''+v.sz+'\',{ok:this.value})"'+(lez?' disabled':'')+'><option value="">– Döntés –</option>'+Object.keys(VR_OK).filter(function(k){return !(v.tipus==='visszakuldes'&&k==='nemkell'&&v.ok!=='nemkell')}).map(function(k){return '<option value="'+k+'"'+(v.ok===k?' selected':'')+'>'+VR_OK[k]+'</option>'}).join('')+'</select>';
-  return '<div class="pc '+szin+'"><div class="top"><b>'+esc(v.no||'–')+' · '+esc(v.nev)+'</b><span class="sub">'+esc(v.varos)+'</span></div>'+
-    '<div>'+all+jel+nap+'</div><div style="margin:4px 0">'+vrLevChip(v)+'</div>'+ok+fut+vrKovHtml(v)+(v.megj?'<div class="sub" style="margin-top:4px">📝 '+esc(v.megj)+'</div>':'')+
-    '<div class="vr"><label><input type="checkbox" class="cb" '+(v.megerkezett?'checked':'')+(lez?' disabled':'')+' onchange="vrMent(\''+v.sz+'\',{megerkezett:this.checked})"> Megérkezett</label>'+sel+
+  return '<div class="pc '+szin+'"><div class="top"><b>'+esc(v.no||'–')+' · '+esc(v.nev)+'</b>'+(v.varos&&String(v.nev||'').toLowerCase().indexOf(String(v.varos).toLowerCase())<0?'<span class="sub">'+esc(v.varos)+'</span>':'')+'</div>'+
+    '<div>'+all+jel+nap+'</div>'+(vrLevChip(v)?'<div style="margin:4px 0">'+vrLevChip(v)+'</div>':'')+vrRaktarHtml(v)+ok+fut+vrKovHtml(v)+(v.megj?'<div class="sub" style="margin-top:4px">📝 '+esc(v.megj)+'</div>':'')+
+    '<div class="vr">'+(v.raktar?'':'<label><input type="checkbox" class="cb" '+(v.megerkezett?'checked':'')+(lez?' disabled':'')+' onchange="vrMent(\''+v.sz+'\',{megerkezett:this.checked})"> Megérkezett</label>')+sel+
     (v.tipus==='visszakuldes'&&!lez&&v.mod!=='sajat'?(v.csomagKovet?'':'<button class="btn" onclick="vrCsomagMod(\''+v.sz+'\')">Visszaküldési csomag adatai</button><button class="btn" onclick="vrFutarMod(\''+v.sz+'\')">Futár küldve ✓</button>'):'')+
     (v.auto?'':'<button class="btn'+(v.lezarva?'':' fo')+'" onclick="vrMent(\''+v.sz+'\',{lezarva:'+!v.lezarva+'})">'+(v.lezarva?'Újranyitás':'Lezárás')+'</button>')+'</div>'+
     '<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Részletek</summary>'+
