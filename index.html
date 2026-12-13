@@ -659,7 +659,7 @@ function temaAlk(){var m=window.matchMedia('(prefers-color-scheme: dark)'),t=TEM
 temaAlk();(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',temaAlk);else if(mq.addListener)mq.addListener(temaAlk);})();
 function temaSb(){var e=document.getElementById('tema-sb');if(!e||!window.AKU_WEB)return;e.hidden=false;e.innerHTML=[['system','Auto'],['light','Világos'],['dark','Sötét']].map(function(x){return '<button class="'+(TEMA_PREF===x[0]?'on':'')+'" onclick="temaVal(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');}
 function temaVal(m){TEMA_PREF=m;try{localStorage.setItem('tema3',m)}catch(e){}temaAlk();temaSb();if(document.querySelector('.tobb-l'))tobb();}
-var AKU_VERZIO='2026-12-13 · 50';
+var AKU_VERZIO='2026-12-13 · 51';
 function tobb(){
   var th=function(m,n){return '<button class="'+(TEMA_PREF===m?'on':'')+'" onclick="temaVal(\''+m+'\')">'+n+'</button>'};
   var li=function(t,n,c){return '<button class="tobb-i" onclick="zar();ful(\''+t+'\')">'+n+'<em>'+(document.getElementById(c)?document.getElementById(c).textContent:'')+'</em></button>'};
@@ -849,7 +849,7 @@ function rajzBent(){
   document.getElementById('stats-bent').innerHTML=stat(RN.length,'összes','',SZURO==='mind',"szur('mind')")+
     '<span class="st plain"><b>'+panel+'</b>panel'+(kicsi?' + '+kicsi+' kicsi':'')+'</span>'+
     S('kiku','g')+S('pan','g')+S('gyanus','r')+
-    (D.kamion&&D.kamion.van?(D.kamion.megerkezett?'<button class="st" onclick="kamionGomb(false)" title="A NINCS ITT jelzés visszakapcsolása">↩ Kamion mégsem</button>':'<button class="st" onclick="kamionGomb(true)" title="Megérkezett a kamion: minden rendelés kiküldhető">🚚 Kamion megérkezett</button>'):'')+
+    (D.kamion&&D.kamion.van&&D.tip!=='telefon'?(D.kamion.megerkezett?'<button class="st" onclick="kamionGomb(false)" title="A NINCS ITT jelzés visszakapcsolása">↩ Kamion mégsem</button>':'<button class="st" onclick="kamionGomb(true)" title="Megérkezett a kamion: minden rendelés kiküldhető">🚚 Kamion megérkezett</button>'):'')+
     '<button class="st" onclick="szurokKapcs()" title="Szűrők megjelenítése / elrejtése">'+(SZUROK_NYIT?'▾':'▸')+' Szűrők</button>'+
     (KBOLT?'<button class="st'+(BSZ==='nagy'?' on':'')+'" onclick="boltSzur(\'nagy\')">Nagy shop</button><button class="st'+(BSZ==='kis'?' on':'')+'" onclick="boltSzur(\'kis\')"><b>'+R.filter(function(o){return o.kis}).length+'</b>Kis shop</button>':'')+
     (SZUROK_NYIT?'<span class="st sep"></span>'+SZ_ALL:SZ_AKT);
@@ -1976,7 +1976,7 @@ function vrRaktarHtml(v){
     (r.megj?'<div class="sub" style="margin-top:3px">📝 '+esc(r.megj)+'</div>':'')+(fotok?'<div class="sub" style="margin-top:3px">'+fotok+'</div>':'')+'</div>';
 }
 function vrKartya(v){
-  var btn_='<button class="btn" title="Törlés – sehol nem marad meg" style="padding:0 8px;margin-left:auto" onclick="vrTorol(\''+v.sz+'\')">✕</button>';
+  var btn_=(D&&D.tip==='telefon')?'':'<button class="btn" title="Törlés – sehol nem marad meg" style="padding:0 8px;margin-left:auto" onclick="vrTorol(\''+v.sz+'\')">✕</button>';
   var lez=v.lezarva||v.auto;
   var szin=lez?'szurke':v.ok==='ujra'?'lila':v.megerkezett&&!v.ok?'piros':v.megerkezett?'zold':'sarga';
   var all=v.raktar&&!lez&&v.megerkezett?'':v.auto?'<span class="tg t-zold">Újraküldött csomag kézbesítve – nincs teendő</span>':v.lezarva?'<span class="tg t-szurke">Lezárva</span>':
