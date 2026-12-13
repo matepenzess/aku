@@ -659,7 +659,7 @@ function temaAlk(){var m=window.matchMedia('(prefers-color-scheme: dark)'),t=TEM
 temaAlk();(function(){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',temaAlk);else if(mq.addListener)mq.addListener(temaAlk);})();
 function temaSb(){var e=document.getElementById('tema-sb');if(!e||!window.AKU_WEB)return;e.hidden=false;e.innerHTML=[['system','Auto'],['light','Világos'],['dark','Sötét']].map(function(x){return '<button class="'+(TEMA_PREF===x[0]?'on':'')+'" onclick="temaVal(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');}
 function temaVal(m){TEMA_PREF=m;try{localStorage.setItem('tema3',m)}catch(e){}temaAlk();temaSb();if(document.querySelector('.tobb-l'))tobb();}
-var AKU_VERZIO='2026-12-13 · 47';
+var AKU_VERZIO='2026-12-13 · 50';
 function tobb(){
   var th=function(m,n){return '<button class="'+(TEMA_PREF===m?'on':'')+'" onclick="temaVal(\''+m+'\')">'+n+'</button>'};
   var li=function(t,n,c){return '<button class="tobb-i" onclick="zar();ful(\''+t+'\')">'+n+'<em>'+(document.getElementById(c)?document.getElementById(c).textContent:'')+'</em></button>'};
@@ -708,7 +708,7 @@ function maNap(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()
 function utemKesobb(o){return !!(o.utem&&o.utem.felad>maNap());}
 function feladas(){
   var B=(D&&D.beall)||{autoKg:1400,sok:70};
-  var L=D.rendelesek.filter(function(o){var l=o.lanc||{};return !utemKesobb(o)&&!o.fagy&&!o.sajat&&!o.beszall&&!l.felvet&&!l.kesz});
+  var L=D.rendelesek.filter(function(o){var l=o.lanc||{};return !utemKesobb(o)&&!o.fagy&&!o.sajat&&!besz(o)&&!l.felvet&&!l.kesz});
   var kg=L.reduce(function(s,o){return s+(o.suly||0)},0);
   var E=L.filter(function(o){return exportalt(o)||pannonban(o)}),eKg=E.reduce(function(s,o){return s+(o.suly||0)},0);
   return {kg:kg,db:L.length,cut:null,auto:B.autoKg,eDb:E.length,eKg:eKg};
@@ -808,12 +808,17 @@ function beszKapcs(){BESZ_NYIT=!BESZ_NYIT;try{localStorage.setItem('besz',BESZ_N
 var UTEM_NYIT=false;try{UTEM_NYIT=localStorage.getItem('utem')==='1'}catch(e){}
 function utemKapcs(){UTEM_NYIT=!UTEM_NYIT;try{localStorage.setItem('utem',UTEM_NYIT?'1':'0')}catch(e){}rajzBent();}
 function honapNap(d){return new Date(d+'T12:00:00').toLocaleDateString('hu-HU',{month:'short',day:'numeric'});}
+function besz(o){return !!(o.beszall||(o.nincsItt&&o.nincsItt.length))}   // címkés beszállításra vár VAGY nincs raktáron (NINCS ITT)
 var SZ_F={mind:function(){return true},gyanus:function(o){return o.gyanus},uj:function(o){return !exportalt(o)&&!pannonban(o)},
-  exp:exportalt,pan:pannonban,utem:utemKesobb,fagy:function(o){return !!o.fagy},sajat:function(o){return !!o.sajat},beszall:function(o){return !!o.beszall},visszatero:function(o){return o.ujra&&o.ujra.db>1},
+  exp:exportalt,pan:pannonban,utem:utemKesobb,fagy:function(o){return !!o.fagy},sajat:function(o){return !!o.sajat},beszall:besz,kiku:function(o){return !besz(o)&&!o.gyanus&&!exportalt(o)&&!pannonban(o)&&!utemKesobb(o)&&!o.fagy&&!o.sajat},visszatero:function(o){return o.ujra&&o.ujra.db>1},
   email:function(o){return o.levelek.length},nagy:function(o){return o.panel+o.kicsi>=20},utanvet:function(o){return o.fizetes==='Utánvét'&&!o.sajat},regi:function(o){return o.nap>=3}};
-var SZ_NEV={sajat:'Saját futár',beszall:'Beszállításra vár',fagy:'Fagyasztva',utem:'Ütemezett',mind:'Összes',gyanus:'Figyelmet igényel',uj:'Még nincs exportálva',exp:'Exportálva – megerősítésre vár',pan:'Pannonban',visszatero:'Visszatérő vevő',email:'Email jött',nagy:'Nagy rendelés (20+)',utanvet:'Utánvétes',regi:'3+ napja bent'};
+var SZ_NEV={kiku:'Kiküldhető',sajat:'Saját futár',beszall:'Beszállításra vár',fagy:'Fagyasztva',utem:'Ütemezett',mind:'Összes',gyanus:'Figyelmet igényel',uj:'Még nincs exportálva',exp:'Exportálva – megerősítésre vár',pan:'Pannonban',visszatero:'Visszatérő vevő',email:'Email jött',nagy:'Nagy rendelés (20+)',utanvet:'Utánvétes',regi:'3+ napja bent'};
 var SZUROK_NYIT=false;try{SZUROK_NYIT=localStorage.getItem('szurok')==='1'}catch(e){}
 function szurokKapcs(){SZUROK_NYIT=!SZUROK_NYIT;try{localStorage.setItem('szurok',SZUROK_NYIT?'1':'0')}catch(e){}rajzBent();}
+function kamionGomb(be){
+  if(be&&!confirm('Megérkezett a kamion? Minden rendelés kiküldhetőnek számít, a „NINCS ITT” jelzés eltűnik.'))return;
+  google.script.run.withSuccessHandler(function(){toast(be?'Kamion megérkezett – a NINCS ITT jelzés kikapcsolva.':'A NINCS ITT jelzés visszakapcsolva.','ok',4);betolt(true)}).withFailureHandler(function(e){toast('Nem sikerült: '+esc(e.message),'hiba')}).kamionMegerkezett(KULCS,!!be);
+}
 function szur(s){SZURO=SZURO===s?'mind':s;rajzBent();}
 function rendez(){REND=REND==='uj'?'regi':'uj';try{localStorage.setItem('rend',REND)}catch(e){}rajzBent();}
 var SULY={piros:5,sarga:4,lila:3,kek:2,zold:1,szurke:0};
@@ -835,14 +840,16 @@ function panelSzov(x){return x.panel+x.kicsi?x.panel+(x.kicsi?' + '+x.kicsi+' ki
 
 function rajzBent(){
   if(!D)return;
-  var R=D.rendelesek,RN=R.filter(function(o){return !o.sajat&&!o.beszall}),n=function(k){return (k==='sajat'||k==='beszall'?R:RN).filter(SZ_F[k]).length},panel=0,kicsi=0;
+  var R=D.rendelesek,RN=R.filter(function(o){return !o.sajat&&!besz(o)}),n=function(k){return (k==='sajat'||k==='beszall'?R:RN).filter(SZ_F[k]).length},panel=0,kicsi=0;
   RN.forEach(function(o){panel+=o.panel;kicsi+=o.kicsi});   // a saját futáros rendelés nem számít a Pannon-súlyba
   var S=function(k,cls){return stat(n(k),SZ_NEV[k].toLowerCase(),cls,SZURO===k,"szur('"+k+"')")};
-  var SZ_ALL=(spTel()?S('uj','')+S('pan','g')+S('gyanus','r')+S('exp','a'):S('gyanus','r')+S('uj','')+S('exp','a')+S('pan','g'))+'<span class="st sep"></span>'+
+  var SZ_ALL=S('uj','')+S('exp','a')+'<span class="st sep"></span>'+
     S('nagy','p')+S('visszatero','')+S('utanvet','')+S('email','b')+S('regi','a')+S('utem','p')+S('fagy','b')+S('sajat','b')+S('beszall','p');
-  var SZ_AKT=(SZURO!=='mind'&&SZ_NEV[SZURO])?S(SZURO,''):'';
+  var SZ_AKT=(SZURO!=='mind'&&SZ_NEV[SZURO]&&['kiku','pan','gyanus'].indexOf(SZURO)<0)?S(SZURO,''):'';
   document.getElementById('stats-bent').innerHTML=stat(RN.length,'összes','',SZURO==='mind',"szur('mind')")+
     '<span class="st plain"><b>'+panel+'</b>panel'+(kicsi?' + '+kicsi+' kicsi':'')+'</span>'+
+    S('kiku','g')+S('pan','g')+S('gyanus','r')+
+    (D.kamion&&D.kamion.van?(D.kamion.megerkezett?'<button class="st" onclick="kamionGomb(false)" title="A NINCS ITT jelzés visszakapcsolása">↩ Kamion mégsem</button>':'<button class="st" onclick="kamionGomb(true)" title="Megérkezett a kamion: minden rendelés kiküldhető">🚚 Kamion megérkezett</button>'):'')+
     '<button class="st" onclick="szurokKapcs()" title="Szűrők megjelenítése / elrejtése">'+(SZUROK_NYIT?'▾':'▸')+' Szűrők</button>'+
     (KBOLT?'<button class="st'+(BSZ==='nagy'?' on':'')+'" onclick="boltSzur(\'nagy\')">Nagy shop</button><button class="st'+(BSZ==='kis'?' on':'')+'" onclick="boltSzur(\'kis\')"><b>'+R.filter(function(o){return o.kis}).length+'</b>Kis shop</button>':'')+
     (SZUROK_NYIT?'<span class="st sep"></span>'+SZ_ALL:SZ_AKT);
@@ -854,12 +861,12 @@ function rajzBent(){
     if(!SZ_F[SZURO](o))return false;
     if(SZURO!=='fagy'&&o.fagy){FZ.push(o);return false;}
     if(SZURO!=='sajat'&&o.sajat){SJ.push(o);return false;}
-    if(SZURO!=='beszall'&&o.beszall){BS.push(o);return false;}
+    if(SZURO!=='beszall'&&besz(o)){BS.push(o);return false;}
     if(SZURO!=='utem'&&utemKesobb(o)){U.push(o);return false;}return true;});
   qSzam('q',L.length);
   L.sort(function(a,b){return REND==='uj'?b.datum.localeCompare(a.datum):a.datum.localeCompare(b.datum)});
   LATHATO=L;
-  var mehet=L.filter(function(o){return !o.gyanus&&!exportalt(o)&&!pannonban(o)&&!utemKesobb(o)&&!o.fagy&&!o.sajat&&!o.beszall});
+  var mehet=L.filter(function(o){return !o.gyanus&&!exportalt(o)&&!pannonban(o)&&!utemKesobb(o)&&!o.fagy&&!o.sajat&&!besz(o)});
   window.OK_IDK=mehet.map(function(o){return o.id});
   var mind=L.length&&L.every(function(o){return KIJ[o.id]});
   var h='<div class="lfej"><input type="checkbox" class="cb" title="A lista összes elemének kijelölése" '+(mind?'checked':'')+' onclick="csopJelol(LATHATO.map(function(o){return o.id}),this.checked)">'+
@@ -875,7 +882,7 @@ function rajzBent(){
       (FAGY_NYIT?FZ.map(function(o){return kartya(o)}).join(''):'');
   if(SJ.length)h+='<div class="lfej" style="margin-top:22px;cursor:pointer" onclick="sajatKapcs()"><span style="color:var(--b)">'+(SAJAT_NYIT?'▾':'▸')+'</span><span>Saját futár (címke) – nem megy Pannonhoz · '+SJ.length+'</span></div>'+
       (SAJAT_NYIT?SJ.map(function(o){return kartya(o)}).join(''):'');
-  if(BS.length)h+='<div class="lfej" style="margin-top:22px;cursor:pointer" onclick="beszKapcs()"><span style="color:var(--p)">'+(BESZ_NYIT?'▾':'▸')+'</span><span>Beszállításra vár (címke) – nincs még hozzá termék, nem megy Pannonhoz · '+BS.length+'</span></div>'+
+  if(BS.length)h+='<div class="lfej" style="margin-top:22px;cursor:pointer" onclick="beszKapcs()"><span style="color:var(--p)">'+(BESZ_NYIT?'▾':'▸')+'</span><span>Beszállításra vár (címke vagy nincs raktáron) – nem megy Pannonhoz · '+BS.length+'</span></div>'+
       (BESZ_NYIT?BS.map(function(o){return kartya(o)}).join(''):'');
   document.getElementById('list-bent').innerHTML=h;
   var bc=document.getElementById('bent-cnt');if(bc)bc.textContent=RN.length+' rendelés · '+panel+' panel'+(kicsi?' + '+kicsi+' kicsi':'');
@@ -1969,6 +1976,7 @@ function vrRaktarHtml(v){
     (r.megj?'<div class="sub" style="margin-top:3px">📝 '+esc(r.megj)+'</div>':'')+(fotok?'<div class="sub" style="margin-top:3px">'+fotok+'</div>':'')+'</div>';
 }
 function vrKartya(v){
+  var btn_='<button class="btn" title="Törlés – sehol nem marad meg" style="padding:0 8px;margin-left:auto" onclick="vrTorol(\''+v.sz+'\')">✕</button>';
   var lez=v.lezarva||v.auto;
   var szin=lez?'szurke':v.ok==='ujra'?'lila':v.megerkezett&&!v.ok?'piros':v.megerkezett?'zold':'sarga';
   var all=v.raktar&&!lez&&v.megerkezett?'':v.auto?'<span class="tg t-zold">Újraküldött csomag kézbesítve – nincs teendő</span>':v.lezarva?'<span class="tg t-szurke">Lezárva</span>':
@@ -1984,7 +1992,7 @@ function vrKartya(v){
   }
   var tl=v.tl&&v.tl.length?'<div style="margin-top:6px"><div class="sub">Csomag útvonala</div><div class="tl">'+v.tl.map(function(e){return '<div class="'+(/sikertelen|nem volt|megtagad|ismeretlen/i.test(e[1])?'bad':'')+'">'+esc(datum(e[0]))+' – '+esc(e[1])+'</div>'}).join('')+'</div></div>':'';
   var sel='<select onchange="vrMent(\''+v.sz+'\',{ok:this.value})"'+(lez?' disabled':'')+'><option value="">– Döntés –</option>'+Object.keys(VR_OK).filter(function(k){return !(v.tipus==='visszakuldes'&&k==='nemkell'&&v.ok!=='nemkell')}).map(function(k){return '<option value="'+k+'"'+(v.ok===k?' selected':'')+'>'+VR_OK[k]+'</option>'}).join('')+'</select>';
-  return '<div class="pc '+szin+'"><div class="top"><b>'+esc(v.no||'–')+' · '+esc(v.nev)+'</b>'+(v.varos&&String(v.nev||'').toLowerCase().indexOf(String(v.varos).toLowerCase())<0?'<span class="sub">'+esc(v.varos)+'</span>':'')+'</div>'+
+  return '<div class="pc '+szin+'"><div class="top"><b>'+esc(v.no||'–')+' · '+esc(v.nev)+'</b>'+(v.varos&&String(v.nev||'').toLowerCase().indexOf(String(v.varos).toLowerCase())<0?'<span class="sub">'+esc(v.varos)+'</span>':'')+btn_+'</div>'+
     '<div>'+all+jel+nap+'</div>'+(vrLevChip(v)?'<div style="margin:4px 0">'+vrLevChip(v)+'</div>':'')+vrRaktarHtml(v)+ok+fut+vrKovHtml(v)+(v.megj?'<div class="sub" style="margin-top:4px">📝 '+esc(v.megj)+'</div>':'')+
     '<div class="vr">'+(v.raktar?'':'<label><input type="checkbox" class="cb" '+(v.megerkezett?'checked':'')+(lez?' disabled':'')+' onchange="vrMent(\''+v.sz+'\',{megerkezett:this.checked})"> Megérkezett</label>')+sel+
     (v.tipus==='visszakuldes'&&!lez&&v.mod!=='sajat'?(v.csomagKovet?'':'<button class="btn" onclick="vrCsomagMod(\''+v.sz+'\')">Visszaküldési csomag adatai</button><button class="btn" onclick="vrFutarMod(\''+v.sz+'\')">Futár küldve ✓</button>'):'')+
@@ -2085,6 +2093,15 @@ function vrFel(i){
   var tip=document.getElementById('vf_tip').value,vk=tip==='visszakuldes',all=vk?'':document.getElementById('vf_all').value,kert=vk?document.getElementById('vf_kert').value:'',mod=vk?document.getElementById('vf_mod').value:'';
   google.script.run.withSuccessHandler(function(){zar();VTIP=tip;toast('Felvéve: '+esc(x.no||x.sz7),'ok',4);betolt(false);})
     .withFailureHandler(function(e){toast('Hiba: '+esc(e.message),'hiba')}).vrFelvesz(KULCS,x,all,{tipus:tip,kert:kert,mod:mod});
+}
+function vrTorol(sz){
+  var v=(D.visszaru||[]).filter(function(x){return x.sz===sz})[0];if(!v)return;
+  if(!confirm('Törlöd ezt a tételt ('+(v.no||v.sz7)+')? Sehol nem marad meg.'))return;
+  var regi=D.visszaru.slice();
+  D.visszaru=D.visszaru.filter(function(x){return x.sz!==sz});rajzVr();rajzPxpStat();
+  google.script.run.withSuccessHandler(function(){toast('Törölve ('+esc(v.no||v.sz7)+').','ok',3)}).withFailureHandler(function(e){
+    D.visszaru=regi;rajzVr();rajzPxpStat();toast('Nem sikerült törölni: '+esc(e.message),'hiba');
+  }).visszaruMent(KULCS,sz,{torol:true});
 }
 function vrMent(sz,adat){
   var v=(D.visszaru||[]).filter(function(x){return x.sz===sz})[0];if(!v)return;
